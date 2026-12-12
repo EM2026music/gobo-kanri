@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a3a5c">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ごぼう帳">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>ごぼう帳</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231a3a5c'/%3E%3Cpath d='M10 29 28 9' stroke='%23c8a45c' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M15 31 31 15' stroke='%23e8833a' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+:root{--bg:#eef1f5;--line:#d4e8f0;--ink:#2c3a42;--sub:#7c8d97;--navy:#1a3a5c;--gold:#c8a45c;--sec:#e7ebf1;--soft:#f7f9fb;--ok:#2f8a5b;--ng:#d9534f;--warn:#fff7e3;--carrot:#e8833a}
+*{box-sizing:border-box}
+body{margin:0;font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;background:linear-gradient(180deg,#f6f8fa 0,var(--bg) 280px) fixed;color:var(--ink);font-size:16px;line-height:1.6;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+nav{position:fixed;left:0;top:0;bottom:0;width:210px;background:#fff;border-right:3px solid var(--navy);box-shadow:2px 0 10px rgba(26,58,92,.1);padding:18px 0;overflow:auto;z-index:1100}
+.brand{display:flex;gap:10px;align-items:center;padding:0 16px 14px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.brand b{display:block;font-size:19px;color:var(--navy);line-height:1.3}
+.brand small{display:block;font-size:11px;color:var(--sub)}
+.tabs{display:none}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;color:var(--ink);padding:12px 18px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.menu button:hover{background:var(--sec)}
+.menu button.on{background:var(--sec);border-left-color:var(--navy);color:var(--navy);font-weight:800}
+main{margin-left:210px;padding:24px 28px 80px;max-width:1260px}
+h1{font-size:24px;color:var(--navy);margin:0 0 16px;display:inline-block;border-bottom:3px solid var(--gold);padding-bottom:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(44,58,66,.04),0 8px 24px rgba(44,58,66,.05)}
+.ch{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.ch h2{font-size:16px;margin:0;padding:1px 0 1px 11px;border-left:4px solid var(--navy);flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
+.grid .card{margin:0}
+.grid+.card,.grid+.grid{margin-top:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:12px;padding:10px 14px}
+.stat:nth-child(2){border-top-color:var(--gold)}.stat:nth-child(3){border-top-color:var(--ok)}.stat:nth-child(4){border-top-color:var(--carrot)}
+.stat small{color:var(--sub);display:block;font-size:13px}
+.stat b{font-size:25px;color:var(--navy)}
+.btn{background:var(--navy);color:#fff;border:1px solid var(--navy);border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;line-height:1.4}
+.btn:hover{filter:brightness(1.15)}
+.btn.sub{background:#fff;color:var(--navy)}
+.btn.s{padding:3px 10px;font-size:14px}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.ng{background:#fff;color:var(--ng);border-color:var(--ng)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.sp{flex:1}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:middle}
+th{color:var(--sub);font-weight:normal;font-size:13px;white-space:nowrap}
+td.r,th.r{text-align:right;white-space:nowrap}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid #bfd3de;border-radius:8px;background:#fff;color:inherit;max-width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--navy);outline-offset:-1px}
+textarea{width:100%}
+.muted{color:var(--sub);font-size:14px}
+.warn{background:var(--warn);border:1px solid #ecd28f;border-left:5px solid var(--gold);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+.tag{display:inline-block;border-radius:99px;padding:0 10px;font-size:13px;background:var(--sec)}
+.tag.ok{background:#dcf0e4;color:var(--ok)}
+.tag.ng{background:#fbe2df;color:var(--ng)}
+.meter{height:10px;background:var(--sec);border-radius:9px;overflow:hidden;min-width:90px}
+.meter i{display:block;height:100%;background:var(--navy)}
+.meter i.over{background:var(--ng)}
+ol.steps{margin:0 0 12px;padding-left:1.4em}
+ol.steps li{margin-bottom:4px}
+#map{height:460px;border-radius:16px;border:1px solid var(--line);margin-bottom:16px;z-index:0}
+.pin{background:var(--navy);color:#fff;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;box-shadow:0 1px 5px #0006;width:34px;height:34px}
+.pin.done{background:var(--ok)}.pin.base{background:var(--gold);color:var(--navy)}.pin.off{background:#9fb1bd;width:22px;height:22px}
+dialog{border:0;border-radius:16px;padding:0;width:min(540px,94vw);max-height:92vh;box-shadow:0 10px 50px #0005}
+dialog::backdrop{background:#1a3a5c99}
+dialog form{padding:18px 20px}
+dialog h3{margin:0 0 12px;color:var(--navy)}
+.f{margin-bottom:11px}
+.f>label{display:block;font-size:14px;color:var(--sub)}
+.f input:not([type=checkbox]),.f select{width:100%}
+.days label{margin-right:10px;white-space:nowrap}
+.check{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input,.big-check{width:22px;height:22px;flex:none}
+.bars{display:flex;gap:14px;align-items:flex-end;height:170px;padding-top:10px}
+.bars>div{flex:1;text-align:center;font-size:13px}
+.bars .pair{display:flex;gap:3px;align-items:flex-end;justify-content:center;height:120px}
+.bars .pair i{width:18px;border-radius:4px 4px 0 0;display:block}
+.photo{max-width:100%;border-radius:8px}
+/* 売上カレンダー（Design4Life風：項目固定・日付が横に進む） */
+.tl-wrap{overflow:auto;max-height:78vh;background:#fff;border-radius:16px;border:1px solid var(--line);margin-bottom:10px}
+table.tl{border-collapse:separate;border-spacing:0;width:auto;min-width:100%;font-size:13px;white-space:nowrap}
+.tl th,.tl td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:3px 6px;text-align:right;height:31px}
+.tl thead th{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;font-size:13px;font-weight:bold;text-align:center;border-bottom:2px solid var(--gold);min-width:78px}
+.tl thead th.sun{background:#6d3446}.tl thead th.sat{background:#24577f}
+.tl thead th.now{background:var(--gold);color:var(--navy)}
+.tl thead th button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline}
+.tl .lb{position:sticky;left:0;z-index:3;background:#fff;text-align:left;min-width:200px;max-width:250px;overflow:hidden;text-overflow:ellipsis;font-weight:bold;border-right:2px solid var(--gold)}
+.tl thead th.lb{z-index:7;background:var(--navy)}
+.tl .tot{background:#f1f4f8;font-weight:bold;min-width:96px}
+.tl tr.sec td{background:var(--sec);text-align:left;font-weight:bold;border-left:4px solid var(--navy)}
+.tl tr.sec span{position:sticky;left:6px;display:inline-flex;gap:10px;align-items:center}
+.tl tr.calc td{background:var(--soft);font-weight:bold}
+.tl tr.calc td.lb{color:var(--navy)}
+.tl tr.big td{border-top:2px solid var(--gold);background:#eaeff5}
+.tl td.neg{color:var(--ng)}
+.tl input{width:74px;border:0;background:transparent;text-align:right;font:inherit;padding:2px;border-radius:3px;color:var(--navy);font-weight:bold}
+.tl input.rec{color:var(--ink);font-weight:normal}
+.tl input.inh{color:#98a9b4;font-style:italic;font-weight:normal}
+.tl td.fut{background:#fbfcfd}
+.tl .lbi{display:flex;align-items:center;gap:4px}
+.tl .lbtn{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.tl .lbtn:hover{text-decoration:underline}
+.mode{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:99px;font-size:11px;padding:0 6px;cursor:pointer;white-space:nowrap;font-weight:normal;flex:none}
+.mode.on{background:#eef3f8;color:var(--navy);border-color:#b9cbe0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:-4px 0 10px}
+.legend b{font-weight:bold;color:var(--navy)}.legend i{color:#98a9b4}
+.tl input.memo{text-align:left;font-weight:normal}
+.tl input:focus{outline:2px solid var(--navy);background:#fff}
+.tl td.edit:hover{background:#fdf7e8}
+.tl .x{border:0;background:none;color:#a99;cursor:pointer;margin-left:4px}
+@media(min-width:761px){.tl .tot{position:sticky;z-index:2;border-right:2px solid var(--gold)}.tl thead th.tot{z-index:6;background:var(--navy)}.tl tr.calc td.tot{background:#e6ecf3}}
+#print{display:none}
+/* 事業の数字 */
+.bfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 16px}
+.bf{display:block}
+.bf>span{display:block;font-size:13px;color:var(--sub);margin-bottom:2px}
+.bf.done>span::before{content:'✓ ';color:var(--ok);font-weight:bold}
+.bf input,.bf select{width:100%}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.jump a{font-size:13px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 12px;color:var(--navy);text-decoration:none}
+.ent{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
+.ent:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.ent h3{margin:0 0 8px;font-size:15px;color:var(--navy);display:flex;gap:8px;align-items:center}
+.pb{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.pb small{display:block;color:var(--sub);font-size:12px}
+.pb b{font-size:19px;white-space:nowrap}
+.prog{height:12px;background:var(--sec);border-radius:9px;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:var(--ok)}
+/* 1日ずつ入力（スマホ向け） */
+.one .osec{margin:18px 0 4px;font-weight:bold;color:var(--navy);display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-left:4px solid var(--navy);padding-left:8px}
+.one .ohead,.one .orow{display:grid;grid-template-columns:minmax(0,1fr) 112px 92px;gap:8px;align-items:center}
+.one .ohead{font-size:12px;color:var(--sub);text-align:right;position:sticky;top:0;background:var(--bg);padding:4px 0;z-index:2}
+.one .ohead span:first-child{text-align:left}
+.one .orow{padding:6px 0;border-bottom:1px solid var(--line)}
+.one .orow.calc{background:var(--soft)}
+.one .orow.big{background:#eaeff5;border-top:2px solid var(--gold)}
+.one .orow.big [data-col="0"]{font-size:20px;color:var(--navy)}
+.one input{width:100%;font-size:18px;padding:7px 8px;text-align:right;border:1px solid #bfd3de;border-radius:8px;color:var(--navy);font-weight:bold;background:#fff}
+.one input.rec{color:var(--ink);font-weight:normal}
+.one input.inh{color:#98a9b4;font-style:italic;font-weight:normal;background:#fbfcfd}
+.one [data-col="0"]{text-align:right;font-weight:bold}
+.one [data-col="-1"]{text-align:right;color:var(--sub);font-size:13px}
+.one .neg{color:var(--ng)!important}
+.one .lbi{display:flex;align-items:center;gap:4px;min-width:0}
+.one .lbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;cursor:pointer}
+.one .memo1{width:100%;text-align:left;font-weight:normal;font-size:16px}
+@media(max-width:760px){
+ /* スマホ：下にタブ、ほかは「メニュー」から */
+ nav{top:auto;bottom:0;left:0;right:0;width:auto;padding:0 0 env(safe-area-inset-bottom);border-right:0;border-top:3px solid var(--navy);overflow:visible;box-shadow:0 -2px 12px rgba(26,58,92,.15)}
+ .menu{display:none;position:absolute;left:0;right:0;bottom:100%;max-height:72vh;overflow:auto;background:#fff;border-top:3px solid var(--navy);box-shadow:0 -8px 30px #0003;padding:8px 0}
+ nav.open .menu{display:block}
+ .tabs{display:flex}
+ .tabs button{flex:1;background:none;border:0;padding:6px 2px 7px;font:inherit;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
+ .tabs button i{font-style:normal;font-size:21px;line-height:1.2}
+ .tabs button.on{color:var(--navy);font-weight:bold;background:var(--sec)}
+ main{margin-left:0;padding:12px 10px 100px}
+ h1{font-size:21px;margin-bottom:12px}
+ .grid{grid-template-columns:1fr}
+ .stat b{font-size:21px}
+ input,select,textarea{font-size:16px}
+ dialog{width:100vw;max-width:100vw;max-height:94vh;margin:auto 0 0;border-radius:16px 16px 0 0}
+ .bfs{grid-template-columns:1fr}
+ .scroll td,.scroll th{white-space:nowrap}
+ .card{padding:14px 12px}
+ #map{height:340px}
+ .tl .lb{min-width:108px;max-width:120px;font-size:12px}
+}
+@media print{
+ nav,main,dialog{display:none!important}
+ #print{display:block;font-size:13px;color:#000}
+ body{background:#fff}
+ #print table{margin-bottom:14px}
+ #print th,#print td{border:1px solid #555;color:#000;height:26px}
+}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main id="main"></main>
+<dialog id="dlg"></dialog>
+<div id="print"></div>
+<script src="lib/leaflet.js"></script>
+<script>
+'use strict';
+const KEY = 'gobocho-v2', OLD_KEY = 'gobocho-v1';
+const WD = ['日','月','火','水','木','金','土'];
+const OTHER = ['水道光熱','燃料・配送','機械・修理','その他'];
+const HYG = ['みんなの体調を確認した（熱・下痢・手の傷がない）','手洗い・手袋・帽子・エプロンをした','包丁・まな板・機械を洗って消毒した','機械の刃こぼれや部品の欠けがない（異物混入の防止）','ごぼう・にんじんの洗い、さらし水を確認した','冷蔵庫の温度を確認した','袋の口・日付・ラベルの表示を確認した','床・排水口・ゴミを掃除した'];
+const NAV = [['home','今日'],['cal','売上カレンダー'],['route','配達・地図'],['staff','パート・給料'],['stock','製造・在庫'],['money','お金・請求書'],['biz','事業の数字'],['import','写真で取り込み'],['hygiene','衛生チェック'],['settings','設定']];
+const TABS = [['home','今日','🏠'],['cal','入力','✏️'],['route','配達','🚚'],['biz','事業の数字','📋']];
+
+/* ---------- 事業の数字（お母さんに聞いて、一つずつ埋めていく項目） ----------
+   [項目のキー, 見出し, 種類, 選択肢 or 単位] */
+const BIZ = [
+  ['事業の基本', [
+    ['bizName','屋号・事業の名前'],['owner','事業主（名義）'],['form','個人事業か法人か','select',['個人事業','法人']],['since','始めた年'],
+    ['bizAddr','作業場の住所'],['bizTel','連絡先の電話'],['taxType','確定申告','select',['青色','白色','わからない']],
+    ['invoice','インボイス登録','select',['登録している','していない','わからない']],['regNo','インボイス登録番号'],
+    ['lastYearSales','去年1年の売上','number','円'],['bank','振込先の口座（請求書に書く）']]],
+  ['許可・衛生・保険', [
+    ['permit','営業許可・届出の種類'],['permitNo','許可・届出の番号'],['permitEnd','許可の期限','date'],
+    ['hygieneMgr','食品衛生責任者の名前'],['haccp','HACCPの衛生管理計画','select',['ある','ない','わからない']],
+    ['pl','PL保険（生産物賠償責任保険）の会社'],['plYear','PL保険の年額','number','円/年'],['health','担当の保健所']]],
+  ['作業', [
+    ['workDays','作業する曜日'],['workTime','作業の時間帯（例 6:00〜12:00）'],['maxBags','1日に作れる最大の袋数','number','袋'],
+    ['bagsPerHour','1人が1時間に詰める袋数（だいたい）','number','袋'],['steps','作業の流れ（洗う→むく→切る→さらす→計る→詰める など）'],
+    ['machines','使っている機械（スライサー・シーラーなど）'],['fridge','冷蔵庫の台数・温度'],
+    ['loss','1日の売れ残り・不良（だいたい）','number','袋'],['lossWhat','売れ残り・切れ端はどうしているか'],
+    ['peak','忙しい時期（年末など）'],['slow','ひまな時期']]],
+  ['毎月の固定費（だいたいでOK）', [
+    ['fRent','作業場の家賃（自宅なら0）','number','円/月'],['fElec','電気代','number','円/月'],['fWater','水道代','number','円/月'],['fGas','ガス代','number','円/月'],
+    ['fLease','機械・冷蔵庫のリースやローン','number','円/月'],['fFuel','車のガソリン代','number','円/月'],['fCar','車の保険・税金・車検（月割り）','number','円/月'],
+    ['fPhone','電話・ネット','number','円/月'],['fSupply','消耗品（手袋・洗剤・消毒・帽子）','number','円/月'],['fTaxAcc','記帳・税理士','number','円/月'],['fOther','そのほか毎月出ていくもの','number','円/月']]],
+  ['配達', [
+    ['car','配達の車'],['driver','配達する人'],['km','1日に走る距離','number','km'],['driveMin','配達にかかる時間','number','分']]],
+  ['お母さんの分・目標', [
+    ['ownerPay','お母さんの取り分（月）','number','円/月'],['goalMonth','月の売上の目標','number','円'],['goalYear','年の売上の目標','number','円'],
+    ['worry','困っていること・やめたい作業']]]
+];
+const FIXED_KEYS = BIZ[3][1].map(f => f[0]);
+const STORE_F = [
+  ['contact','担当者の名前'],['tel','電話'],['deal','取引の形','select',['買い取り（卸）','委託販売（売れた分だけ）']],
+  ['fee','販売手数料（売上に対して）','number','％'],['feeBag','販売手数料（1袋ごとにかかる分）','number','円/袋'],
+  ['monthFee','毎月の固定料金（登録料・システム料など）','number','円/月'],['yearFee','年会費','number','円/年'],
+  ['retail','店頭での売値（1袋）','number','円'],['unsold','売れ残りの扱い','select',['返品なし','返品あり','自分で引き取り','店で処分']],
+  ['close','締め日'],['payDay','支払日'],['payWay','支払い方法','select',['振込','現金','相殺']],
+  ['bankFee','振込手数料はどちら持ち','select',['先方','こちら']],['bill','請求書','select',['こちらから出す','先方が作る（支払通知書）','いらない']],
+  ['label','ラベル・バーコードの指定'],['memo','メモ']];
+const CUST_EXTRA = [['addr','住所'],['time','いつも届ける時間','time']];
+const PROD_F = [
+  ['price','卸値（ふつう・1袋）','number','円'],['grams','内容量','number','g'],['mix','ごぼうとにんじんの割合（例 8:2）'],
+  ['retailStd','店頭の売値の目安','number','円'],['shelf','消費期限・賞味期限','number','日'],['temp','保存温度'],
+  ['labelOk','原材料・期限のラベル表示','select',['できている','直したい','わからない']]];
+const MAT_F = m => [
+  ['unitPrice',`1${m.unit}の値段`,'number','円'],['unitKg',`1${m.unit}の重さ`,'number','kg'],['vendor','仕入れ先'],['origin','産地'],
+  ['buyDays','仕入れの曜日・回数'],['deadline','発注の締め切り'],['lead','届くまでの日数','number','日'],['season','季節で値段が変わるか']];
+const STAFF_F = [
+  ['wage','時給','number','円'],['transport','交通費（1日）','number','円'],['workDays','いつも来る曜日'],['start','いつもの開始','time'],['end','いつもの終了','time'],
+  ['breakMin','休憩','number','分'],['fuyo','扶養の上限（103万・130万など）'],['shaho','社会保険','select',['入っていない','入っている']],
+  ['koyo','雇用保険','select',['入っていない','入っている']],['payClose','給料の締め日'],['payDay','給料の支払日']];
+const LOGO = `<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1a3a5c"/><path d="M10 29 28 9" stroke="#c8a45c" stroke-width="5" stroke-linecap="round"/><path d="M15 31 31 15" stroke="#e8833a" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+
+/* ---------- 道具 ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (s,n) => { const d = parseD(s); d.setDate(d.getDate()+n); return ymd(d); };
+const jd = s => { const d = parseD(s); return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`; };
+const yen = n => Math.round(n).toLocaleString() + '円';
+const num = v => Number(v) || 0;
+const sum = (a,f) => a.reduce((t,x) => t + f(x), 0);
+const byId = (list,id) => db[list].find(x => x.id === id);
+const nameOf = (list,id) => byId(list,id)?.name ?? '（削除済み）';
+const live = list => db[list].filter(x => !x.hidden);
+const remove = (list,id) => { db[list] = db[list].filter(x => x.id !== id); };
+
+/* ---------- データ ---------- */
+const blank = () => ({v:3,
+  settings:{biz:'',addr:'',tel:'',regNo:'',tax:8,wall:1300000,minWage:'',base:null,lastBackup:''},
+  materials:[{id:'gobo',name:'ごぼう',unit:'袋',stock:null},{id:'ninjin',name:'にんじん',unit:'箱',stock:null},{id:'bag',name:'包装袋',unit:'枚',stock:null}],
+  products:[{id:'p1',name:'きんぴら用ごぼう（にんじん入り）',price:0,per:{gobo:17,bag:1}}],
+  staff:[],customers:[],orders:[],attendance:[],production:[],expenses:[],hygiene:{},generated:{},cells:{},rowModes:{},salesRows:[],profile:{},sample:false});
+
+/* 旧版（gobocho-v1）のデータを新しい形に直す */
+function migrate(o){
+  const d = blank();
+  if(o.v >= 2){ Object.assign(d,o); d.settings = Object.assign(blank().settings, o.settings); return o.v === 2 ? toV3(d) : d; }
+  const MAP = {'ごぼう仕入れ':'m:gobo','にんじん仕入れ':'m:ninjin','袋・シール・資材':'m:bag'};
+  const cat = c => MAP[c] || (OTHER.includes(c) ? c : 'その他');
+  for(const k of ['staff','customers','orders','attendance','production','hygiene','generated','salesRows']) if(o[k]) d[k] = o[k];
+  const {stock, ...st} = o.settings || {};
+  delete st.yield;
+  Object.assign(d.settings, st);
+  d.sample = !!o.sample;
+  if(o.products?.length) d.products = o.products.map(p => ({id:p.id,name:p.name,price:p.price,hidden:p.hidden,per:{gobo:num(p.perSack)||17,bag:1}}));
+  d.expenses = (o.expenses||[]).map(({sacks,kg,...e}) => ({...e, cat:cat(e.cat), qty:e.cat==='ごぼう仕入れ' && num(sacks) ? num(sacks) : ''}));
+  for(const [k,v] of Object.entries(o.cells||{})){
+    const i = k.indexOf('|'), key = k.slice(i+1);
+    d.cells[k.slice(0,i)+'|'+(key.startsWith('e:') ? 'e:'+cat(key.slice(2)) : key)] = v;
+  }
+  if(stock?.sacks != null) d.materials[0].stock = {date:stock.date, qty:num(stock.sacks)};
+  return toV3(d);
+}
+/* v2までは売上を金額（円）で打っていた → 袋数に直す（卸値で割る） */
+function toV3(d){
+  const p0 = d.products.find(p => !p.hidden) || d.products[0], price = num(p0?.price);
+  const conv = k => k.startsWith('s:') ? 'q:'+k.slice(2)+':'+p0?.id : k.startsWith('x:') ? 'y:'+k.slice(2) : k;
+  const cells = {};
+  for(const [id,v] of Object.entries(d.cells||{})){
+    const i = id.indexOf('|'), k = id.slice(i+1), nk = conv(k);
+    if(nk === k) cells[id] = v;
+    else if(price) cells[id.slice(0,i)+'|'+nk] = Math.round(num(v)/price);
+  }
+  d.cells = cells;
+  const modes = {};
+  for(const [k,v] of Object.entries(d.rowModes||{})) modes[conv(k)] = v;
+  d.rowModes = modes;
+  d.salesRows = (d.salesRows||[]).map(r => ({...r, productId:r.productId || p0?.id}));
+  d.v = 3;
+  return d;
+}
+function load(){
+  const raw = localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY);
+  if(!raw) return blank();
+  try{ return migrate(JSON.parse(raw)); }
+  catch(e){
+    localStorage.setItem(KEY+'-broken', raw);
+    alert('保存データを読めませんでした。「設定」の「ファイルから読み込む」でバックアップから戻してください。');
+    return blank();
+  }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch(e){ alert('保存できませんでした。ブラウザの空き容量を確認してください。'); }
+}
+let db = load();
+
+/* ---------- 計算 ---------- */
+function workMin(a){
+  if(!a.start || !a.end) return 0;
+  const t = s => { const [x,y] = s.split(':').map(Number); return x*60+y; };
+  let m = t(a.end) - t(a.start);
+  if(m < 0) m += 1440;
+  return Math.max(0, m - num(a.breakMin));
+}
+/* 1日8時間を超えた分は25%増し */
+const payOf = a => { const m = workMin(a); return (m + Math.max(0,m-480)*0.25) / 60 * num(a.wage); };
+const periodDays = prefix => prefix.length === 4 ? [...Array(12)].flatMap((_,i) => monthDays(`${prefix}-${pad(i+1)}`)) : monthDays(prefix);
+/* 出勤の記録と、表に打った時間（引き継ぎ分も）をあわせて計算する */
+function staffTotal(id, prefix, L = ledger()){
+  const rows = periodDays(prefix).map(d => { const [v,src] = L.info(d,'h:'+id); return {d, hours:num(v), src, pay:L.pay(d,id), wage:L.wage(d,id)}; }).filter(r => r.hours > 0);
+  const base = Math.round(sum(rows, r => r.pay)), trans = rows.length * num(byId('staff',id)?.transport);
+  return {rows, days:rows.length, min:Math.round(sum(rows, r => r.hours)*60), base, trans, total:base+trans};
+}
+const hrs = m => `${Math.floor(m/60)}時間${m%60 ? (m%60)+'分' : ''}`;
+const qtyOf = o => sum(o.items, i => num(i.qty));
+const amountOf = o => sum(o.items, i => num(i.qty)*num(i.price));
+const ordersOn = d => db.orders.filter(o => o.date === d).sort((a,b) => (a.time||'99').localeCompare(b.time||'99'));
+const itemsText = o => o.items.map(i => `${nameOf('products',i.productId)} ${i.qty}袋`).join('、');
+/* 原料1単位（ごぼう1袋など）から作れる商品の袋数。0なら数えない */
+const perOf = (pid,mid) => num(byId('products',pid)?.per?.[mid]);
+const needMat = (m,items) => sum(items, i => { const y = perOf(i.productId,m.id); return y ? num(i.qty)/y : 0; });
+/* 足し算を日付順に積み上げる（ends の各日の時点の合計を返す） */
+function cumulative(from, ends, dayFn){
+  const out = {}; let acc = 0, d = from;
+  for(const e of [...ends].sort()){ while(d <= e){ acc += dayFn(d); d = addDays(d,1); } out[e] = acc; }
+  return out;
+}
+const tracked = m => live('products').some(p => perOf(p.id,m.id));
+/* 原料の在庫 ＝ 最後に数えた数 ＋ その後の仕入れ − その後に作った分（ends の各日の終わり時点）。数え始める前の日は null */
+function stockSeries(m, ends, L = ledger()){
+  const out = {};
+  ends.forEach(e => out[e] = null);
+  if(!tracked(m)) return out;
+  const from = m.stock?.date || '';
+  const buys = {};
+  db.expenses.forEach(e => { if(e.cat === 'm:'+m.id && num(e.qty) && e.date > from) buys[e.date] = (buys[e.date]||0) + num(e.qty); });
+  const firstBuy = Object.keys(buys).sort()[0];
+  if(!m.stock && !firstBuy) return out;
+  const start = from ? addDays(from,1) : firstBuy;
+  const ok = ends.filter(e => from ? e >= from : e >= firstBuy);
+  const cum = cumulative(start, ok, d => (buys[d]||0) - L.used(d,m));
+  ok.forEach(e => out[e] = num(m.stock?.qty) + num(cum[e]));
+  return out;
+}
+const stockOf = (m, L = ledger()) => stockSeries(m,[today()],L)[today()];
+const allCats = () => [...db.materials.map(m => 'm:'+m.id), ...OTHER];
+const catName = c => c.startsWith('m:') ? nameOf('materials',c.slice(2))+'仕入れ' : c;
+
+/* 毎週の注文を2週間先まで自動で入れる */
+function makeRegular(){
+  let changed = false;
+  for(const c of live('customers')){
+    if(!c.days?.length || !c.items?.length) continue;
+    for(let i=0;i<14;i++){
+      const d = addDays(today(),i), key = c.id+'|'+d;
+      if(db.generated[key] || !c.days.includes(parseD(d).getDay())) continue;
+      db.generated[key] = true; changed = true;
+      if(db.orders.some(o => o.customerId === c.id && o.date === d)) continue;
+      db.orders.push({id:uid(),date:d,time:c.time||'',customerId:c.id,done:false,auto:true,memo:'',
+        items:c.items.map(x => ({productId:x.productId, qty:x.qty, price:priceFor(c,x.productId)}))});
+    }
+  }
+  if(changed) save();
+}
+function resetRegular(cid){
+  db.orders = db.orders.filter(o => !(o.customerId === cid && o.auto && !o.done && o.date >= today()));
+  for(const k in db.generated) if(k.startsWith(cid+'|') && k.split('|')[1] >= today()) delete db.generated[k];
+}
+
+/* ---------- 売上カレンダーの数字（Design4Life式） ----------
+   優先順位：① 表に打った値 ② 注文・支払い・出勤・製造の記録 ③ 引き継ぎ（先週の同じ曜日に打った値）
+   打った値は、次に打つまで毎週同じ曜日の空欄に自動で入る。休みは0を打つ。 */
+const modeOf = k => db.rowModes[k] || (k.startsWith('e:') && !k.startsWith('e:m:') && k !== 'e:燃料・配送' ? 'none' : 'week');
+/* その売り先の卸値（店ごとの値段があればそれ、なければ商品の卸値） */
+const priceFor = (o,pid) => num(o?.prices?.[pid]) || num(byId('products',pid)?.price);
+const ownerOf = k => k[0] === 'q' ? byId('customers', k.slice(2, k.indexOf(':',2))) : k[0] === 'h' ? byId('staff',k.slice(2)) : k[0] === 'b' ? byId('products',k.slice(2)) : null;
+const splitId = id => { const i = id.indexOf('|'); return [id.slice(0,i), id.slice(i+1)]; };
+const fmtVal = (k,v) => k.startsWith('h:') ? String(Math.round(v*100)/100) : /^(use|stk):/.test(k) ? (Math.round(v*10)/10).toLocaleString() : Math.round(v).toLocaleString();
+const saleKeys = () => [...db.customers.flatMap(c => db.products.map(p => 'q:'+c.id+':'+p.id)), ...db.salesRows.map(r => 'y:'+r.id)];
+function ledger(){
+  const base = {}, amt = {}, wageAt = {}, first = {}, memo = {}, cats = allCats(), t = today();
+  const add = (k,v) => base[k] = (base[k]||0) + v;
+  /* 注文：納品した分と、今日より先の予定を「売れた袋数」の記録にする */
+  db.orders.forEach(o => { if(o.done || o.date >= t) o.items.forEach(i => { const k = o.date+'|q:'+o.customerId+':'+i.productId; add(k, num(i.qty)); amt[k] = (amt[k]||0) + num(i.qty)*num(i.price); }); });
+  db.expenses.forEach(e => add(e.date+'|e:'+(cats.includes(e.cat) ? e.cat : 'その他'), num(e.amount)));
+  db.attendance.forEach(a => { add(a.date+'|h:'+a.staffId, workMin(a)/60); wageAt[a.date+'|'+a.staffId] = num(a.wage); });
+  db.production.forEach(p => add(p.date+'|b:'+p.productId, num(p.qty)));
+  for(const id in db.cells){ const [d,k] = splitId(id); if(k !== 'memo' && !(first[k] <= d)) first[k] = d; }
+  const firstAny = {...first}, memo2 = {};
+  for(const id in base){ const [d,k] = splitId(id); if(!(firstAny[k] <= d)) firstAny[k] = d; }
+  /* 打った値だけをさかのぼる（過去の空欄用） */
+  const typed = (d,k) => {
+    const id = d+'|'+k;
+    if(id in memo) return memo[id];
+    let v = db.cells[id];
+    if(v === undefined && d > first[k]) v = typed(addDays(d,-7),k);
+    return memo[id] = v;
+  };
+  /* 打った値と記録の両方をさかのぼる（今日より先の見込み用。来なかった過去の日に給料が付かないよう、過去には使わない） */
+  const either = (d,k) => {
+    const id = d+'|'+k;
+    if(id in memo2) return memo2[id];
+    let v = db.cells[id] ?? base[id];
+    if(v === undefined && d > firstAny[k]) v = either(addDays(d,-7),k);
+    return memo2[id] = v;
+  };
+  const info = (d,k) => {
+    const id = d+'|'+k;
+    if(db.cells[id] !== undefined) return [db.cells[id],'manual'];
+    if(base[id] !== undefined) return [base[id],'record'];
+    const o = ownerOf(k);
+    if(modeOf(k) !== 'week' || (o?.hiddenAt && d > o.hiddenAt)) return [undefined,''];
+    /* 配達先の売れた数は、先の日も「注文」が予定として入るので記録からは引き継がない */
+    const v = d > t && !k.startsWith('q:') ? (d > firstAny[k] ? either(addDays(d,-7),k) : undefined)
+                                          : (d > first[k] ? typed(addDays(d,-7),k) : undefined);
+    return v === undefined ? [undefined,''] : [v,'inherit'];
+  };
+  const get = (d,k) => num(info(d,k)[0]);
+  const actual = (d,k) => num(db.cells[d+'|'+k] ?? base[d+'|'+k]);
+  const wage = (d,sid) => wageAt[d+'|'+sid] ?? num(byId('staff',sid)?.wage);
+  const pay = (d,sid) => { const m = get(d,'h:'+sid)*60; return m > 0 ? (m + Math.max(0,m-480)*0.25)/60*wage(d,sid) : 0; };
+  const trans = (d,sid) => get(d,'h:'+sid) > 0 ? num(byId('staff',sid)?.transport) : 0;
+  const keys = saleKeys(), rowPid = Object.fromEntries(db.salesRows.map(r => [r.id, r.productId]));
+  const pidOf = k => k[0] === 'q' ? k.slice(k.lastIndexOf(':')+1) : rowPid[k.slice(2)];
+  /* 売上（円）＝ 売れた袋数 × 卸値。注文の記録の日は、その注文の値段で計算する */
+  const sellerOf = k => k[0] === 'q' ? ownerOf(k) : db.salesRows.find(r => r.id === k.slice(2));
+  const yen = (d,k) => { const [v,src] = info(d,k); if(v === undefined) return 0; return src === 'record' && amt[d+'|'+k] !== undefined ? amt[d+'|'+k] : num(v)*priceFor(sellerOf(k),pidOf(k)); };
+  /* 毎月の固定料金（登録料など）は、その月に売れた売り先だけ、1日に計上する */
+  const monthFee = d => {
+    if(d.slice(8) !== '01') return 0;
+    const ds = monthDays(d.slice(0,7));
+    return sum([...db.customers, ...db.salesRows].filter(o => num(o.monthFee)), o => {
+      const ks = keys.filter(k => sellerOf(k) === o);
+      return ds.some(x => ks.some(k => get(x,k))) ? num(o.monthFee) : 0;
+    });
+  };
+  const used = (d,m) => sum(db.products, p => { const y = perOf(p.id,m.id); return y ? get(d,'b:'+p.id)/y : 0; });
+  return {info, get, actual, wage, pay, used, pidOf,
+    sales:d => sum(keys, k => yen(d,k)),
+    /* 販売手数料 ＝ 売上×その売り先の％ ＋ 袋数×1袋あたりの額 */
+    fee:d => monthFee(d) + sum(keys, k => { const o = sellerOf(k); if(!o || !(num(o.fee) || num(o.feeBag))) return 0; return yen(d,k)*num(o.fee)/100 + get(d,k)*num(o.feeBag); }),
+    sold:d => sum(keys, k => get(d,k)),
+    soldOf:(d,pid) => sum(keys.filter(k => pidOf(k) === pid), k => get(d,k)),
+    exp:d => sum(cats, c => get(d,'e:'+c)),
+    labor:d => sum(db.staff, s => pay(d,s.id) + trans(d,s.id)),
+    bags:d => sum(db.products, p => get(d,'b:'+p.id))};
+}
+function monthDays(m){
+  const [y,mo] = m.split('-').map(Number);
+  return [...Array(new Date(y,mo,0).getDate())].map((_,i) => `${m}-${pad(i+1)}`);
+}
+
+/* ---------- 入力フォーム ---------- */
+function openForm(title, fields, onSave, onDelete){
+  const dlg = $('#dlg');
+  const field = f => {
+    const v = f.value ?? '';
+    let c;
+    if(f.type === 'select') c = `<select name="${f.key}">${f.options.map(([k,l]) => `<option value="${h(k)}" ${k===v?'selected':''}>${h(l)}</option>`).join('')}</select>`;
+    else if(f.type === 'days') c = `<div class="days">${WD.map((w,i) => `<label><input type="checkbox" name="${f.key}" value="${i}" ${(v||[]).includes(i)?'checked':''}> ${w}</label>`).join('')}</div>`;
+    else if(f.type === 'file') c = `<input type="file" name="${f.key}" accept="image/*">`;
+    else c = `<input type="${f.type||'text'}" name="${f.key}" value="${h(v)}" ${f.type==='number'?'step="any" min="0" inputmode="decimal"':''} ${f.required?'required':''}>`;
+    return `<div class="f"><label>${h(f.label)}</label>${c}</div>`;
+  };
+  dlg.innerHTML = `<form method="dialog"><h3>${h(title)}</h3>${fields.map(field).join('')}
+    <div class="row" style="margin:16px 0 0">${onDelete?'<button type="button" class="btn ng" id="fdel">削除</button>':''}<span class="sp"></span>
+    <button type="button" class="btn sub" id="fcancel">やめる</button><button class="btn">保存</button></div></form>`;
+  const form = dlg.querySelector('form');
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const out = {};
+    for(const f of fields){
+      const el = form.elements[f.key];
+      if(f.type === 'days') out[f.key] = [...form.querySelectorAll(`[name="${f.key}"]:checked`)].map(x => +x.value);
+      else if(f.type === 'file') out[f.key] = el.files[0] || null;
+      else out[f.key] = el.value.trim();
+    }
+    if(await onSave(out) === false) return;
+    dlg.close(); save(); render();
+  };
+  $('#fcancel').onclick = () => dlg.close();
+  if(onDelete) $('#fdel').onclick = () => { if(confirm('削除しますか？')){ onDelete(); dlg.close(); save(); render(); } };
+  dlg.showModal();
+}
+
+function editOrder(id, date){
+  const o = id ? byId('orders',id) : null;
+  if(!live('customers').length){ alert('先に「配達・地図」で配達先を登録してください。'); go('route'); return; }
+  openForm(o?'注文を直す':'注文を入れる', [
+    {key:'customerId',label:'配達先',type:'select',value:o?.customerId,options:db.customers.filter(c => !c.hidden || c.id===o?.customerId).map(c => [c.id,c.name])},
+    {key:'date',label:'配達する日',type:'date',value:o?.date||date||addDays(today(),1),required:true},
+    {key:'time',label:'届ける時間（空欄なら配達先のいつもの時間）',type:'time',value:o?.time},
+    ...db.products.filter(p => !p.hidden || o?.items.some(i => i.productId===p.id)).map(p => ({key:'q_'+p.id,label:`${p.name}（袋）`,type:'number',value:o?.items.find(i => i.productId===p.id)?.qty})),
+    {key:'memo',label:'メモ',value:o?.memo}
+  ], v => {
+    const items = db.products.filter(p => num(v['q_'+p.id])>0).map(p => ({productId:p.id,qty:num(v['q_'+p.id]),price:num(o?.items.find(i => i.productId===p.id)?.price ?? priceFor(byId('customers',v.customerId),p.id))}));
+    if(!items.length){ alert('袋の数を入れてください。'); return false; }
+    const rec = {customerId:v.customerId,date:v.date,time:v.time||byId('customers',v.customerId).time||'',items,memo:v.memo,auto:false};
+    if(o) Object.assign(o,rec); else db.orders.push({id:uid(),done:false,...rec});
+  }, o && (() => remove('orders',id)));
+}
+function editCustomer(id){
+  const c = id ? byId('customers',id) : null;
+  openForm(c?'配達先を直す':'配達先を登録', [
+    {key:'name',label:'お店・会社の名前',value:c?.name,required:true},
+    {key:'addr',label:'住所',value:c?.addr},
+    {key:'tel',label:'電話',type:'tel',value:c?.tel},
+    {key:'time',label:'いつも届ける時間',type:'time',value:c?.time},
+    {key:'memo',label:'メモ（裏口から入る、担当者など）',value:c?.memo},
+    {key:'fee',label:'販売手数料（売上の何％。なければ空欄）',type:'number',value:c?.fee},
+    {key:'feeBag',label:'販売手数料（1袋いくら・円。なければ空欄）',type:'number',value:c?.feeBag},
+    {key:'days',label:'毎週の注文の曜日（決まっていれば。注文が自動で入ります）',type:'days',value:c?.days},
+    ...live('products').map(p => ({key:'q_'+p.id,label:`毎週の数：${p.name}（袋）`,type:'number',value:c?.items?.find(i => i.productId===p.id)?.qty}))
+  ], v => {
+    const items = live('products').filter(p => num(v['q_'+p.id])>0).map(p => ({productId:p.id,qty:num(v['q_'+p.id])}));
+    const rec = {name:v.name,addr:v.addr,tel:v.tel,time:v.time,memo:v.memo,fee:v.fee,feeBag:v.feeBag,days:v.days,items};
+    const target = c || {id:uid()};
+    const changed = JSON.stringify([c?.days,c?.items,c?.time]) !== JSON.stringify([rec.days,rec.items,rec.time]);
+    Object.assign(target,rec);
+    if(!c) db.customers.push(target);
+    if(changed){ resetRegular(target.id); makeRegular(); }
+  }, c && (() => {
+    resetRegular(c.id);
+    if(db.orders.some(o => o.customerId===c.id) || Object.keys(db.cells).some(k => k.includes('|q:'+c.id+':'))){ c.hidden = true; c.hiddenAt = today(); }
+    else remove('customers',c.id);
+  }));
+}
+function editSalesRow(id){
+  const r = id ? db.salesRows.find(x => x.id === id) : null;
+  openForm(r?'売り先を直す':'売り先を追加（直売・道の駅など）', [
+    {key:'name',label:'名前（例：直売、道の駅）',value:r?.name,required:true},
+    {key:'productId',label:'商品',type:'select',value:r?.productId,options:db.products.filter(p => !p.hidden || p.id===r?.productId).map(p => [p.id,p.name])},
+    {key:'fee',label:'販売手数料（売上の何％。なければ空欄）',type:'number',value:r?.fee},
+    {key:'feeBag',label:'販売手数料（1袋いくら・円。なければ空欄）',type:'number',value:r?.feeBag},
+  ], v => { if(r) Object.assign(r,v); else db.salesRows.push({id:uid(),...v}); },
+  r && (() => {
+    db.salesRows = db.salesRows.filter(x => x.id !== id);
+    for(const k in db.cells) if(k.endsWith('|y:'+id)) delete db.cells[k];
+  }));
+}
+function editStaff(id){
+  const s = id ? byId('staff',id) : null;
+  openForm(s?'パートさんを直す':'パートさんを登録', [
+    {key:'name',label:'名前',value:s?.name,required:true},
+    {key:'wage',label:'時給（円）',type:'number',value:s?.wage,required:true},
+    {key:'transport',label:'交通費（出勤1日あたり・円）',type:'number',value:s?.transport},
+    {key:'start',label:'いつもの開始時間',type:'time',value:s?.start},
+    {key:'end',label:'いつもの終了時間',type:'time',value:s?.end},
+    {key:'breakMin',label:'いつもの休憩（分）',type:'number',value:s?.breakMin}
+  ], v => {
+    if(num(db.settings.minWage) && num(v.wage) < num(db.settings.minWage) && !confirm('設定した最低賃金より低い時給です。このまま保存しますか？')) return false;
+    if(s) Object.assign(s,v); else db.staff.push({id:uid(),...v});
+  }, s && (() => { if(db.attendance.some(a => a.staffId===s.id) || Object.keys(db.cells).some(k => k.endsWith('|h:'+s.id))){ s.hidden = true; s.hiddenAt = today(); } else remove('staff',s.id); }));
+}
+function editAttendance(id){
+  const a = byId('attendance',id);
+  openForm(`${nameOf('staff',a.staffId)}さんの出勤`, [
+    {key:'date',label:'日付',type:'date',value:a.date,required:true},
+    {key:'start',label:'開始',type:'time',value:a.start,required:true},
+    {key:'end',label:'終了',type:'time',value:a.end,required:true},
+    {key:'breakMin',label:'休憩（分）',type:'number',value:a.breakMin},
+    {key:'wage',label:'この日の時給（円）',type:'number',value:a.wage}
+  ], v => { Object.assign(a,v); }, () => remove('attendance',id));
+}
+function editMake(id){
+  const m = id ? byId('production',id) : null;
+  openForm('作った数', [
+    {key:'date',label:'日付',type:'date',value:m?.date||today(),required:true},
+    {key:'productId',label:'商品',type:'select',value:m?.productId,options:db.products.filter(p => !p.hidden || p.id===m?.productId).map(p => [p.id,p.name])},
+    {key:'qty',label:'何袋',type:'number',value:m?.qty,required:true},
+    {key:'staffId',label:'詰めた人（わからなければ「みんなで」）',type:'select',value:m?.staffId||'',options:[['','みんなで'],...live('staff').map(s => [s.id,s.name])]}
+  ], v => { if(m) Object.assign(m,v); else db.production.push({id:uid(),...v}); }, m && (() => remove('production',id)));
+}
+function editExpense(id, cat){
+  const e = id ? byId('expenses',id) : null;
+  const cats = allCats().filter(c => !c.startsWith('m:') || !byId('materials',c.slice(2)).hidden || c === e?.cat);
+  openForm(e?'支払いを直す':'仕入れ・支払いを入れる', [
+    {key:'date',label:'日付',type:'date',value:e?.date||today(),required:true},
+    {key:'cat',label:'種類',type:'select',value:e?.cat||cat,options:cats.map(c => [c,catName(c)])},
+    {key:'amount',label:'金額（円）',type:'number',value:e?.amount,required:true},
+    {key:'qty',label:`仕入れた数（原料のとき。${live('materials').map(m => m.name+'は'+m.unit).join('、')}で）`,type:'number',value:e?.qty},
+    {key:'vendor',label:'支払先',value:e?.vendor},
+    {key:'memo',label:'メモ',value:e?.memo},
+    {key:'file',label:e?.photo?'領収書の写真（選ぶと入れ替え）':'領収書の写真',type:'file'}
+  ], async v => {
+    const {file,...rec} = v;
+    if(!rec.cat.startsWith('m:')) rec.qty = '';
+    if(file){
+      try{ const pid = uid(); await photoPut(pid, await shrink(file)); rec.photo = pid; }
+      catch(err){ alert('写真を保存できませんでした。'); return false; }
+    }
+    if(e) Object.assign(e,rec); else db.expenses.push({id:uid(),...rec});
+  }, e && (() => remove('expenses',id)));
+}
+function editProduct(id){
+  const p = id ? byId('products',id) : null, base = live('products')[0];
+  openForm(p?'商品を直す':'商品を追加', [
+    {key:'name',label:'商品名',value:p?.name,required:true},
+    {key:'price',label:'1袋の卸値（税抜・円）',type:'number',value:p?.price},
+    ...live('materials').map(m => ({key:'m_'+m.id,label:`${m.name} 1${m.unit}で、この商品は何袋作れる？（空欄＝数えない）`,type:'number',value:(p||base)?.per?.[m.id]}))
+  ], v => {
+    const per = {...(p?.per||{})};
+    live('materials').forEach(m => { if(num(v['m_'+m.id])) per[m.id] = num(v['m_'+m.id]); else delete per[m.id]; });
+    const rec = {name:v.name,price:v.price,per};
+    if(p) Object.assign(p,rec); else db.products.push({id:uid(),...rec});
+  }, p && (() => { p.hidden = true; p.hiddenAt = today(); }));
+}
+function editMaterial(id){
+  const m = id ? byId('materials',id) : null;
+  openForm(m?'原料・資材を直す':'原料・資材を追加', [
+    {key:'name',label:'名前（例：ごぼう、にんじん、包装袋、ラベル）',value:m?.name,required:true},
+    {key:'unit',label:'数える単位（例：袋、箱、kg、枚）',value:m?.unit||'袋',required:true}
+  ], v => { if(m) Object.assign(m,v); else db.materials.push({id:uid(),...v,stock:null}); },
+  m && (() => { m.hidden = true; }));
+}
+function recount(mid){
+  const m = byId('materials',mid);
+  openForm(`${m.name}の在庫を数え直す`, [{key:'qty',label:`いま${m.name}は何${m.unit}ある？（その日の仕入れと作業が終わってから数えてください）`,type:'number',required:true}],
+    v => { m.stock = {date:today(), qty:num(v.qty)}; });
+}
+
+/* ---------- 写真（IndexedDB） ---------- */
+function idb(){
+  return new Promise((ok,ng) => {
+    const r = indexedDB.open('gobocho-photos',1);
+    r.onupgradeneeded = () => r.result.createObjectStore('p');
+    r.onsuccess = () => ok(r.result); r.onerror = () => ng(r.error);
+  });
+}
+async function photoTx(mode, fn){
+  const d = await idb();
+  return new Promise((ok,ng) => {
+    const t = d.transaction('p',mode), req = fn(t.objectStore('p'));
+    t.oncomplete = () => { d.close(); ok(req.result); };
+    t.onerror = () => { d.close(); ng(t.error); };
+  });
+}
+const photoPut = (id,data) => photoTx('readwrite', s => s.put(data,id));
+const photoGet = id => photoTx('readonly', s => s.get(id));
+async function shrink(file){
+  const img = await createImageBitmap(file);
+  const r = Math.min(1, 1400/Math.max(img.width,img.height));
+  const c = document.createElement('canvas');
+  c.width = img.width*r; c.height = img.height*r;
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',0.75);
+}
+
+/* ---------- 画面の部品 ---------- */
+let view = 'home', month = today().slice(0,7), routeDate = today(), attDate = today(), hygDate = today();
+const isPhone = () => matchMedia('(max-width:760px)').matches;
+let calMode = isPhone() ? 'one' : 'day', oneDate = today(), menuOpen = false, pick = null, map = null, pending = null;
+function go(v){ view = v; menuOpen = false; render(); scrollTo(0,0); }
+const btn = (label,act,arg='',cls='') => `<button class="btn ${cls}" data-act="${act}" data-arg="${h(arg)}">${label}</button>`;
+const empty = t => `<p class="muted">${t}</p>`;
+const table = (head,rows) => `<div class="scroll"><table><tr>${head.map(x => `<th>${x}</th>`).join('')}</tr>${rows.join('')}</table></div>`;
+const stat = (l,v) => `<div class="stat"><small>${l}</small><b>${v}</b></div>`;
+const card = (title,body,tools='') => `<section class="card"><div class="ch"><h2>${title}</h2>${tools}</div>${body}</section>`;
+const monthInput = () => `<input type="month" class="month" value="${month}">`;
+const navUrl = c => c.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${num(c.lat)},${num(c.lng)}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.addr||c.name)}`;
+
+function deliveryTable(list, withRoute){
+  const info = withRoute ? routeInfo(list) : list.map(o => ({o,c:byId('customers',o.customerId)||{name:'（削除済み）'}}));
+  const head = withRoute ? ['順','届ける時間','出発の目安','配達先','中身','距離の目安','','',''] : ['時間','配達先','中身','','',''];
+  return table(head, info.map((r,i) => {
+    const o = r.o, c = r.c;
+    const name = `<b>${h(c.name)}</b>${o.memo?`<br><span class="muted">${h(o.memo)}</span>`:''}`;
+    const tail = `<td>${btn(o.done?'✓ 納品済':'納品した','done',o.id,'s '+(o.done?'ok':'sub'))}</td><td>${btn('直す','order',o.id,'s sub')}</td><td><a class="btn s sub" href="${h(navUrl(c))}" target="_blank" rel="noopener">ナビ</a></td>`;
+    return withRoute
+      ? `<tr><td>${i+1}</td><td>${h(o.time||'—')}</td><td>${r.leave||'—'}</td><td>${name}</td><td>${h(itemsText(o))}</td><td class="r">${r.km!=null?`約${r.km.toFixed(1)}km・${r.min}分`:'—'}</td>${tail}</tr>`
+      : `<tr><td>${h(o.time||'—')}</td><td>${name}</td><td>${h(itemsText(o))}</td>${tail}</tr>`;
+  }));
+}
+function needTable(date, L = ledger()){
+  const os = ordersOn(date);
+  const rows = db.products.map(p => {
+    const need = sum(os, o => sum(o.items.filter(i => i.productId===p.id), i => num(i.qty)));
+    const made = L.actual(date,'b:'+p.id);
+    return {p, need, made, left:Math.max(0,need-made)};
+  }).filter(r => r.need || r.made);
+  if(!rows.length) return empty('注文はありません。');
+  const mats = live('materials').map(m => {
+    const n = needMat(m, rows.map(r => ({productId:r.p.id, qty:r.left})));
+    return n ? `${h(m.name)} ${Math.ceil(n)}${h(m.unit)}` : '';
+  }).filter(Boolean);
+  return table(['商品','注文','できた',''], rows.map(r => `<tr><td>${h(r.p.name)}</td><td class="r">${r.need}</td><td class="r">${r.made}</td><td class="r">${r.left?`<span class="tag ng">あと${r.left}袋</span>`:'<span class="tag ok">足りてる</span>'}</td></tr>`))
+    + (mats.length ? `<p class="muted">残りを作るのに使う原料：${mats.join('、')}</p>` : '');
+}
+function attForm(date){
+  const staff = live('staff');
+  if(!staff.length) return empty('まずパートさんを登録してください。') + btn('＋ パートさんを登録','staffNew','','sub');
+  return table(['来た','名前','開始','終了','休憩(分)'], staff.map(s => {
+    const a = db.attendance.find(a => a.staffId===s.id && a.date===date);
+    return `<tr data-att="${h(s.id)}"><td><input type="checkbox" class="on big-check" ${a?'checked':''} aria-label="${h(s.name)}さんが来た"></td><td>${h(s.name)}</td>
+    <td><input type="time" class="st" value="${h(a?a.start:s.start)}"></td><td><input type="time" class="en" value="${h(a?a.end:s.end)}"></td><td><input type="number" class="br" min="0" style="width:80px" value="${h(a?a.breakMin:s.breakMin)}"></td></tr>`;
+  })) + `<div class="row" style="margin:12px 0 0">${btn('出勤を保存','attSave',date)}<span class="muted">来た人にチェックして保存</span></div>`;
+}
+
+/* スマホ向け：1日分を縦に並べて打つ（中身は表と同じ） */
+function calOne(){
+  const L = ledger(), rows = calRows(L), d = oneDate, t = today();
+  const body = rows.map(r => {
+    if(r.sec) return `<div class="osec">${r.sec.replace(/（.*$/,'')}${r.tools||''}</div>`;
+    const type = r.key || r.calc, week = r.key && modeOf(r.key) === 'week';
+    const label = r.edit ? `<button class="lbtn" data-act="${r.edit[0]}" data-arg="${h(r.edit[1])}">${h(r.label)}</button>` : `<span class="lbtn">${h(r.label)}</span>`;
+    const mode = r.key ? `<button class="mode ${week?'on':''}" data-act="rowMode" data-arg="${h(r.key)}">${week?'↻':'－'}</button>` : '';
+    const cell = r.key ? `<input inputmode="decimal" data-k="${h(d+'|'+r.key)}" aria-label="${h(r.label)}">` : `<span data-type="${h(type)}" data-col="0"></span>`;
+    return `<div class="orow ${r.calc?'calc':''} ${r.big?'big':''}"><div class="lbi">${label}${mode}</div>${cell}<span data-type="${h(type)}" data-col="-1"></span></div>`;
+  }).join('');
+  return `<h1>入力　${jd(d)}${d===t?' 今日':''}</h1>
+  <div class="row">${btn('◀','calMove','-1','sub')}<input type="date" id="oneDate" value="${d}">${btn('▶','calMove','1','sub')}${btn('今日','calToday','','sub')}<span class="sp"></span>${btn('表で見る','calMode','day','s sub')}</div>
+  <div class="legend"><span><b>太い紺</b>＝打った値</span><span>黒＝記録</span><span><i>薄い斜め</i>＝先週の同じ曜日から</span></div>
+  <div class="one"><input class="memo1" data-memo="${d}" value="${h(db.cells[d+'|memo'])}" placeholder="この日のメモ">
+  <div class="ohead"><span>項目</span><span>この日</span><span>${+d.slice(5,7)}月の合計</span></div>${body}</div>
+  <p class="muted">作った袋数・売れた袋数・パートの時間を打つと、売上・手数料・残り・在庫・利益は自動で出ます。打った値は毎週同じ曜日に自動で入ります（休みは0）。↻を押すと、その行の引き継ぎを止められます。</p>`;
+}
+
+/* ---------- 事業の数字 ---------- */
+const getPath = (o,path) => path.split('.').reduce((a,k) => a?.[k], o);
+function setPath(o,path,v){ const ks = path.split('.'), last = ks.pop(); let a = o; for(const k of ks) a = a[k] ??= {}; if(v === '') delete a[last]; else a[last] = v; }
+function bizField(kind,id,f,obj){
+  const [key,label,type='text',opt] = f, v = getPath(obj,key) ?? '', unit = type === 'number' && opt ? `（${opt}）` : '';
+  const bind = `data-bind="${h(kind+'|'+id+'|'+key)}"`;
+  const control = type === 'select'
+    ? `<select ${bind}><option value="">— まだ —</option>${opt.map(x => `<option ${x===v?'selected':''}>${h(x)}</option>`).join('')}</select>`
+    : `<input ${bind} type="${type}" value="${h(v)}" ${type==='number'?'inputmode="decimal" step="any"':''}>`;
+  return `<label class="bf ${String(v).trim()!==''?'done':''}"><span>${h(label)}${unit}</span>${control}</label>`;
+}
+/* 画面に出す項目の全部（進み具合と印刷にも使う） */
+function bizEntities(){
+  const prods = live('products'), one = prods.length === 1;
+  const storeF = (o,withExtra,only) => [['name','名前'],...(withExtra?CUST_EXTRA:[]),...prods.filter(p => !only || p.id === only).map(p => [`prices.${p.id}`, one ? 'この店の卸値（ふつうと違うときだけ）' : `${p.name}の卸値（この店）`, 'number', '円']), ...STORE_F];
+  return [
+    {title:'売り先（店ごと）', add:btn('＋ 配達先','custNew','','s')+btn('＋ 直売・道の駅など','rowAdd','','s sub'), items:[
+      ...live('customers').map(c => ({kind:'customers', o:c, name:c.name, fields:storeF(c,true), tools:btn('毎週の注文・曜日','cust',c.id,'s sub')})),
+      ...db.salesRows.map(r => ({kind:'salesRows', o:r, name:r.name, fields:storeF(r,false,r.productId)}))]},
+    {title:'商品', add:btn('＋ 商品','productNew','','s sub'), items:prods.map(p => ({kind:'products', o:p, name:p.name, fields:[['name','商品名'],...PROD_F,...live('materials').map(m => [`per.${m.id}`,`${m.name} 1${m.unit}で何袋作れる`,'number','袋'])]}))},
+    {title:'原料・資材', add:btn('＋ 原料・資材','matNew','','s sub'), items:live('materials').map(m => ({kind:'materials', o:m, name:m.name, fields:[['name','名前'],['unit','数える単位'],...MAT_F(m)]}))},
+    {title:'パートさん', add:btn('＋ パートさん','staffNew','','s sub'), items:live('staff').map(s => ({kind:'staff', o:s, name:s.name, fields:[['name','名前'],...STAFF_F]}))}
+  ];
+}
+function bizProgress(){
+  let all = 0, done = 0;
+  const count = (obj,fields) => fields.forEach(f => { all++; if(String(getPath(obj,f[0]) ?? '').trim() !== '') done++; });
+  BIZ.forEach(([,fs]) => count(db.profile,fs));
+  bizEntities().forEach(g => g.items.forEach(it => count(it.o, it.fields.filter(f => !f[0].startsWith('prices.')))));
+  return {all, done};
+}
+function setBind(el){
+  const [kind,id,key] = el.dataset.bind.split('|');
+  const obj = kind === 'profile' ? db.profile : byId(kind,id);
+  if(!obj) return;
+  const v = el.value.trim();
+  if(key === 'name' && !v){ alert('名前は空にできません。'); el.value = obj.name; return; }
+  setPath(obj, key, v);
+  save();
+  el.closest('.bf')?.classList.toggle('done', v !== '');
+  const pg = bizProgress();
+  $('#bizProg') && ($('#bizProg').innerHTML = progHtml(pg));
+  $('#bizSum') && ($('#bizSum').innerHTML = bizSummary());
+}
+const progHtml = pg => `<b>${pg.done}</b> / ${pg.all} 項目　<div class="prog"><i style="width:${pg.all?pg.done/pg.all*100:0}%"></i></div>`;
+/* 1袋あたりの中身と、毎月の固定費・損益分岐 */
+function bizSummary(){
+  const L = ledger(), t = today(), P = db.profile, mats = live('materials');
+  const ds = [...Array(30)].map((_,i) => addDays(t,-i-1));
+  const bags = sum(ds, d => sum(db.products, p => L.actual(d,'b:'+p.id))), hours = sum(ds, d => sum(db.staff, s => L.actual(d,'h:'+s.id)));
+  const bph = bags && hours ? bags/hours : num(P.bagsPerHour);
+  const wages = live('staff').map(s => num(s.wage)).filter(Boolean), wage = wages.length ? sum(wages,x => x)/wages.length : 0;
+  const laborBag = bph && wage ? wage/bph : 0;
+  const matCost = p => sum(mats, m => perOf(p.id,m.id) && num(m.unitPrice) ? num(m.unitPrice)/perOf(p.id,m.id) : 0);
+  const missing = [];
+  mats.filter(m => live('products').some(p => perOf(p.id,m.id)) && !num(m.unitPrice)).forEach(m => missing.push(`${m.name}の1${m.unit}の値段`));
+  mats.filter(m => !live('products').some(p => perOf(p.id,m.id))).forEach(m => missing.push(`${m.name}1${m.unit}で何袋作れるか`));
+  live('products').filter(p => !num(p.price)).forEach(p => missing.push(`${p.name}の卸値`));
+  if(!laborBag) missing.push(!wage ? 'パートさんの時給' : '1人が1時間に詰める袋数');
+  const stores = [...live('customers'), ...db.salesRows];
+  const rows = stores.flatMap(o => live('products').filter(p => !o.productId || o.productId === p.id).map(p => {
+    const price = priceFor(o,p.id), fee = price*num(o.fee)/100 + num(o.feeBag), mc = matCost(p);
+    return {o, p, price, fee, mc, profit:price - fee - mc - laborBag};
+  }));
+  const fixedParts = [...FIXED_KEYS.map(k => [BIZ[3][1].find(f => f[0]===k)[1], num(P[k])]), ['PL保険（月割り）', num(P.plYear)/12],
+    ...stores.filter(o => num(o.monthFee) || num(o.yearFee)).map(o => [`${o.name}の固定料金`, num(o.monthFee) + num(o.yearFee)/12])].filter(x => x[1]);
+  const fixed = sum(fixedParts, x => x[1]);
+  const good = rows.filter(r => r.profit > 0), avg = good.length ? sum(good, r => r.profit)/good.length : 0;
+  const one = live('products').length === 1, y1 = n => (Math.round(n*10)/10).toLocaleString()+'円';
+  return `${rows.length ? rows.map(r => `<div class="pb"><div><b style="font-size:15px">${h(r.o.name)}${one?'':`・${h(r.p.name)}`}</b><small>卸値 ${y1(r.price)} − 手数料 ${y1(r.fee)} − 原料 ${y1(r.mc)} − 人件費 ${y1(laborBag)}</small></div><b style="color:${r.profit<0?'var(--ng)':'var(--ok)'}">${y1(r.profit)}<small style="text-align:right">1袋の利益</small></b></div>`).join('') : empty('売り先を登録すると、店ごとの1袋の利益が出ます。')}
+  <p class="muted">原料費＝原料1単位の値段 ÷ 1単位で作れる袋数。人件費＝時給の平均 ${wage?yen(wage):'？'} ÷ 1時間に詰める袋数 ${bph?(Math.round(bph*10)/10)+'袋':'？'}${bags&&hours?'（この30日の記録から）':''}。</p>
+  <div class="stats" style="margin-top:12px">${stat('毎月の固定費（目安）', yen(fixed))}${stat('固定費をまかなう袋数', avg && fixed ? `約${Math.ceil(fixed/avg).toLocaleString()}袋/月` : '—')}${stat('お母さんの取り分も出す袋数', avg && (fixed || num(P.ownerPay)) ? `約${Math.ceil((fixed+num(P.ownerPay))/avg).toLocaleString()}袋/月` : '—')}${stat('月の売上の目標', num(P.goalMonth) ? yen(num(P.goalMonth)) : '—')}</div>
+  ${fixedParts.length ? `<p class="muted">固定費の内訳：${fixedParts.map(([l,v]) => `${h(l)} ${yen(v)}`).join('、')}</p>` : ''}
+  ${missing.length ? `<div class="warn">計算に足りない数字：${missing.map(h).join('、')}</div>` : ''}`;
+}
+function printBizSheet(){
+  const line = (label,v) => `<tr><th style="width:45%;text-align:left">${h(label)}</th><td>${h(v ?? '')}</td></tr>`;
+  const fieldRows = (obj,fields) => fields.map(f => line(f[1]+(f[2]==='number'&&f[3]?`（${f[3]}）`:'')+(f[2]==='select'?`　[${f[3].join('／')}]`:''), getPath(obj||{},f[0]))).join('');
+  const blankStore = [['name','名前'],...CUST_EXTRA,['prices.x','この店の卸値','number','円'],...STORE_F];
+  print_(`<h2>ごぼう帳　事業の数字 聞き取りシート</h2><p>わかるところだけでOK。「だいたい」で大丈夫です。</p>
+  ${BIZ.map(([t,fs]) => `<h3>${h(t)}</h3><table>${fieldRows(db.profile,fs)}</table>`).join('')}
+  ${bizEntities().map(g => `<h3>${h(g.title)}</h3>${g.items.map(it => `<h4>${h(it.name)}</h4><table>${fieldRows(it.o,it.fields)}</table>`).join('')}${g.title.startsWith('売り先') ? [1,2].map(() => `<h4>（新しい売り先）</h4><table>${fieldRows({},blankStore)}</table>`).join('') : ''}`).join('')}`);
+}
+
+/* ---------- 画面 ---------- */
+const VIEWS = {
+biz(){
+  const pg = bizProgress(), groups = bizEntities();
+  const anchors = [...BIZ.map(([t],i) => [`b${i}`,t.replace(/（.*$/,'')]), ...groups.map((g,i) => [`e${i}`,g.title.replace(/（.*$/,'')]), ['bsum','1袋の利益']];
+  return `<h1>事業の数字</h1>
+  <section class="card"><div class="ch"><h2>どこまで入ったか</h2>${btn('聞き取りシートを印刷','bizSheet','','s sub')}</div><div id="bizProg">${progHtml(pg)}</div>
+  <p class="muted" style="margin:0">お母さんに聞いて、わかったところから入れてください。入れた瞬間に保存されます（✓ が付きます）。店ごとの手数料や卸値は、売上カレンダーの計算にもそのまま使われます。</p></section>
+  <div class="jump">${anchors.map(([id,t]) => `<a href="#${id}">${h(t)}</a>`).join('')}</div>
+  <section class="card" id="bsum"><div class="ch"><h2>1袋の利益と、毎月の固定費</h2></div><div id="bizSum">${bizSummary()}</div></section>
+  ${groups.map((g,i) => `<section class="card" id="e${i}"><div class="ch"><h2>${h(g.title)}</h2>${g.add}</div>${g.items.length ? g.items.map(it => `<div class="ent"><h3>${h(it.name)}${it.tools||''}</h3><div class="bfs">${it.fields.map(f => bizField(it.kind,it.o.id,f,it.o)).join('')}</div></div>`).join('') : empty('まだありません。')}</section>`).join('')}
+  ${BIZ.map(([t,fs],i) => `<section class="card" id="b${i}"><div class="ch"><h2>${h(t)}</h2></div><div class="bfs">${fs.map(f => bizField('profile','',f,db.profile)).join('')}</div></section>`).join('')}`;
+},
+
+home(){
+  const t = today(), tm = addDays(t,1), list = ordersOn(t), att = db.attendance.filter(a => a.date===t), L = ledger();
+  const alerts = [];
+  const late = db.orders.filter(o => o.date < t && !o.done).sort((a,b) => a.date.localeCompare(b.date));
+  if(late.length) alerts.push(`「納品した」を押していない過去の注文が ${late.length}件あります。 ${btn('見る','routeDate',late[0].date,'s sub')}`);
+  if(!db.hygiene[t]) alerts.push(`今日の衛生チェックがまだです。 ${btn('チェックする','go','hygiene','s sub')}`);
+  const soon = [...ordersOn(t),...ordersOn(tm)].filter(o => !o.done).flatMap(o => o.items);
+  for(const m of live('materials')){
+    const st = stockOf(m,L);
+    if(st === null) continue;
+    const need = needMat(m,soon);
+    if(st < 0) alerts.push(`<b>${h(m.name)}</b>の在庫の計算がマイナスです。仕入れの入れ忘れがないか確認するか、数え直してください。 ${btn('製造・在庫へ','go','stock','s sub')}`);
+    else if(st < need) alerts.push(`<b>${h(m.name)}</b>が足りないかもしれません（在庫 約${Math.floor(st)}${h(m.unit)} ／ 今日・あしたで ${Math.ceil(need)}${h(m.unit)}必要）。`);
+  }
+  const wall = num(db.settings.wall);
+  for(const s of live('staff')){
+    const y = staffTotal(s.id,t.slice(0,4),L).base;
+    if(wall && y > wall*0.9) alerts.push(`${h(s.name)}さんの今年の給料（見込み）が、扶養の上限の目安に近づいています（${yen(y)} ／ ${yen(wall)}）。`);
+  }
+  const lb = db.settings.lastBackup;
+  if(!db.sample && db.attendance.length + db.orders.length > 5 && (!lb || lb < addDays(t,-14))) alerts.push(`しばらくバックアップをとっていません。 ${btn('今とる','backup','','s sub')}`);
+  const first = !db.customers.length && !db.staff.length;
+  return `<h1>今日　${jd(t)}</h1>
+  ${first?card('はじめに',`<ol class="steps"><li>「パート・給料」でパートさんを登録（名前と時給）</li><li>「配達・地図」で配達先を登録（毎週決まった注文も）</li><li>「設定」で商品の卸値と、原料1袋で何袋作れるかを確認</li></ol><div class="row">${btn('パートさんを登録','staffNew')}${btn('配達先を登録','custNew')}${btn('お試しデータで見てみる','sample','','sub')}</div>`):''}
+  ${alerts.map(a => `<div class="warn">${a}</div>`).join('')}
+  <div class="stats">${stat('今日の配達',`${list.filter(o => o.done).length} / ${list.length}件`)}${stat('今日の注文',sum(list,qtyOf)+'袋')}${stat('今日の出勤',att.length+'人')}${stat('あしたの注文',sum(ordersOn(tm),qtyOf)+'袋')}</div>
+  <div class="row">${btn('＋ 注文','orderNew')}${btn('＋ 作った数','makeNew')}${btn('＋ 仕入れ・領収書','expNew')}${btn('売上カレンダーを開く','go','cal','sub')}</div>
+  ${card('今日の配達', list.length?deliveryTable(list,false):empty('今日の配達はありません。'), btn('地図で見る','routeDate',t,'s sub'))}
+  <div class="grid">${card('今日作る数',needTable(t,L))}${card(`あした作る数 <span class="muted">${jd(tm)}</span>`,needTable(tm,L))}</div>
+  <div class="grid">${card('今日の出勤',attForm(t))}</div>`;
+},
+
+cal(){
+  if(calMode === 'one') return calOne();
+  const L = ledger(), {cols} = calCols(), rows = calRows(L), day = calMode === 'day', y = +month.slice(0,4), t = today();
+  const head = cols.map((c,i) => {
+    if(!day) return `<th class="${c.id===t.slice(0,7)?'now':''}"><button data-act="calMonth" data-arg="${c.id}">${i+1}月</button></th>`;
+    const w = parseD(c.id).getDay();
+    return `<th class="${c.id===t?'now':w===0?'sun':w===6?'sat':''}">${i+1}日(${WD[w]})</th>`;
+  }).join('');
+  const fut = c => c.days[0] > t ? 'fut' : '';
+  const memo = day ? `<tr><td class="lb">メモ</td><td class="tot"></td>${cols.map(c => `<td class="edit ${fut(c)}"><input class="memo" data-memo="${c.id}" value="${h(db.cells[c.id+'|memo'])}" aria-label="${jd(c.id)}のメモ"></td>`).join('')}</tr>` : '';
+  const body = rows.map(r => {
+    if(r.sec) return `<tr class="sec"><td colspan="${cols.length+2}"><span>${r.sec}${r.tools||''}</span></td></tr>`;
+    const type = r.key || r.calc;
+    const cells = cols.map((c,i) => r.key && day
+      ? `<td class="edit ${fut(c)}"><input inputmode="decimal" data-k="${h(c.id+'|'+r.key)}" aria-label="${h(r.label+' '+jd(c.id))}"></td>`
+      : `<td class="${fut(c)}" data-type="${h(type)}" data-col="${i}"></td>`).join('');
+    const week = r.key && modeOf(r.key) === 'week';
+    const label = r.edit ? `<button class="lbtn" data-act="${r.edit[0]}" data-arg="${h(r.edit[1])}" title="${h(r.label)}（押すと直せます）">${h(r.label)}</button>` : `<span class="lbtn" title="${h(r.label)}">${h(r.label)}</span>`;
+    const mode = r.key ? `<button class="mode ${week?'on':''}" data-act="rowMode" data-arg="${h(r.key)}" title="${week?'空欄に、先週の同じ曜日に打った値を自動で入れます（押すと止める）':'自動では入れません（押すと毎週引き継ぐ）'}">${week?'↻毎週':'引継なし'}</button>` : '';
+    const del = r.del ? `<button class="x" data-act="rowDel" data-arg="${h(r.del)}" title="この項目を削除">×</button>` : '';
+    return `<tr class="${r.calc?'calc':''} ${r.big?'big':''}"><td class="lb"><div class="lbi">${label}${mode}${del}</div></td><td class="tot" data-type="${h(type)}" data-col="-1"></td>${cells}</tr>`;
+  }).join('');
+  return `<h1>売上カレンダー</h1>
+  <div class="row">${btn('◀','calMove','-1','sub')}<b style="font-size:20px;color:var(--navy)">${y}年${day?`${+month.slice(5)}月`:''}</b>${btn('▶','calMove','1','sub')}${btn('今月','calToday','','sub')}<span class="sp"></span>${btn('1日ずつ','calMode','one','sub')}${btn('日ごとの表','calMode','day',day?'':'sub')}${btn('月ごと（1年）','calMode','year',day?'sub':'')}</div>
+  ${live('products').some(p => !num(p.price))?`<div class="warn">卸値が入っていない商品があるので、その分の売上（円）が0になります。 ${btn('設定で卸値を入れる','go','settings','s sub')}</div>`:''}
+  ${day?'<div class="legend"><span><b>太い紺</b>＝打った値</span><span>ふつうの黒＝注文・出勤などの記録</span><span><i>薄い斜め</i>＝引き継ぎ（先週の同じ曜日の値）</span></div>':''}
+  <div class="tl-wrap"><table class="tl"><thead><tr><th class="lb">項目</th><th class="tot">${day?'月の合計':'年の合計'}</th>${head}</tr></thead><tbody>${memo}${body}</tbody></table></div>
+  <p class="muted">${day
+    ? '<b>作った袋数と売れた袋数を打つだけで、売上（円）・商品の残り・使ったごぼう・在庫・利益は自動で出ます。</b>仕入れは「仕入れ・経費」に別に入れてください（「製造・在庫」の画面で袋数も入れると、ごぼうの在庫が増えます）。<br>マスに直接打つと、そのまま保存されます（Enterで下のマスへ）。打った値は、次に打つまで毎週同じ曜日の空欄に自動で入ります。変わったら新しい値を、休みの日は 0 を打ってください。消すと元（記録か引き継ぎ）に戻ります。<br>パートは働いた時間を打ちます（4、4.5、4:30 など）。給料は時給から自動で計算されます。「↻毎週」を押すと、その行の引き継ぎを止められます。今日より先の数字は見込みです。'
+    : '月の名前を押すと、その月の日ごとの表が開きます。今日より先は見込み（引き継ぎ分を含む）です。'}</p>`;
+},
+
+route(){
+  const d = routeDate, list = ordersOn(d), custs = live('customers'), mon = today().slice(0,7);
+  const next = [...Array(7)].map((_,i) => addDays(today(),i));
+  return `<h1>配達・地図</h1>
+  ${pick?`<div class="warn"><b>${pick==='base'?'作業場':h(nameOf('customers',pick))}</b> の場所を、地図をタップして決めてください。 ${btn('やめる','pickCancel','','s sub')}</div>`:''}
+  <div class="row">${btn('◀','routeMove','-1','sub')}<input type="date" id="routeDate" value="${d}">${btn('▶','routeMove','1','sub')}${btn('今日','routeDate',today(),'sub')}<span class="sp"></span>${btn('＋ 注文','orderNew',d)}${btn('作業場の場所を決める','pick','base','sub')}</div>
+  <div id="map"></div>
+  ${card(`${jd(d)}の配達　<span class="muted">${list.length}件・${sum(list,qtyOf)}袋</span>`, list.length
+    ? deliveryTable(list,true)+'<p class="muted">距離と時間は直線距離からの目安です（道のり＝直線の1.3倍、時速30km、荷おろし5分で計算）。実際の道は「ナビ」で確認してください。</p>'
+    : empty('この日の配達はありません。'))}
+  <div class="grid">
+  ${card('これから7日の注文', table(['日付','件数','袋数',''], next.map(x => { const os = ordersOn(x); return `<tr><td>${jd(x)}</td><td class="r">${os.length}件</td><td class="r">${sum(os,qtyOf)}袋</td><td class="r">${btn('見る','routeDate',x,'s sub')}</td></tr>`; })))}
+  ${card('使い方', `<p class="muted" style="margin:0">毎週決まっている注文は、配達先に「毎週の注文の曜日」を設定すると2週間先まで自動で入ります。お休みの日は、その日の注文を「直す」から削除してください。<br>地図の場所は「住所から置く」か「タップで置く」で決めます。</p>`)}
+  </div>
+  ${card('配達先（どこに、どれくらい）', custs.length?table(['配達先','いつもの時間','毎週の注文','手数料','今月納めた','今月の金額','地図',''], custs.map(c => {
+    const os = db.orders.filter(o => o.customerId===c.id && o.done && o.date.startsWith(mon));
+    const regular = c.days?.length && c.items?.length ? `${c.days.map(x => WD[x]).join('')}　${sum(c.items,i => num(i.qty))}袋` : '—';
+    return `<tr><td><b>${h(c.name)}</b><br><span class="muted">${h(c.addr)} ${h(c.tel)}${c.memo?'<br>'+h(c.memo):''}</span></td><td>${h(c.time||'—')}</td><td>${regular}</td><td>${[num(c.fee)?c.fee+'%':'',num(c.feeBag)?c.feeBag+'円/袋':''].filter(Boolean).join('＋')||'—'}</td><td class="r">${sum(os,qtyOf)}袋</td><td class="r">${yen(sum(os,amountOf))}</td>
+    <td>${c.lat==null&&c.addr?btn('住所から置く','geo',c.id,'s'):''} ${btn(c.lat==null?'タップで置く':'場所を直す','pick',c.id,'s sub')}</td><td>${btn('直す','cust',c.id,'s sub')}</td></tr>`;
+  })):empty('まだ配達先がありません。'), btn('＋ 配達先を登録','custNew','','s'))}`;
+},
+
+staff(){
+  const L = ledger(), yr = month.slice(0,4), wall = num(db.settings.wall), cur = month === today().slice(0,7);
+  const totals = db.staff.map(s => ({s, m:staffTotal(s.id,month,L), y:staffTotal(s.id,yr,L)})).filter(x => !x.s.hidden || x.m.days);
+  const hist = totals.flatMap(x => x.m.rows.map(r => ({...r, s:x.s}))).sort((a,b) => b.d.localeCompare(a.d) || a.s.name.localeCompare(b.s.name));
+  const srcName = {record:'出勤の記録',manual:'表に入力',inherit:'<i class="muted">引き継ぎ</i>'};
+  return `<h1>パート・給料</h1>
+  ${card('出勤を入れる', attForm(attDate) + '<p class="muted">「売上カレンダー」の表に、働いた時間を直接打つこともできます。</p>', `<input type="date" id="attDate" value="${attDate}">${btn('＋ パートさんを登録','staffNew','','s sub')}`)}
+  ${card(`給料のまとめ${cur?' <span class="muted">（今日より先は見込み）</span>':''}`, (totals.length?table(['名前','日数','時間','給料','交通費','支払う額',`${yr}年の見込み（上限の目安 ${yen(wall)}）`,'',''], totals.map(({s,m,y}) => {
+    const ratio = wall ? y.base/wall : 0;
+    return `<tr><td>${h(s.name)}</td><td class="r">${m.days}日</td><td class="r">${hrs(m.min)}</td><td class="r">${yen(m.base)}</td><td class="r">${yen(m.trans)}</td><td class="r"><b>${yen(m.total)}</b></td>
+    <td><div class="meter"><i class="${ratio>0.9?'over':''}" style="width:${Math.min(100,ratio*100)}%"></i></div><span class="muted">${yen(y.base)}${ratio>0.9?'　<span class="tag ng">上限に近い</span>':''}</span></td><td>${btn('明細を印刷','slip',s.id,'s sub')}</td><td>${s.hidden?'':btn('直す','staffEdit',s.id,'s sub')}</td></tr>`;
+  })):empty('パートさんがいません。'))
+  + '<p class="muted">1日8時間を超えた分は25%増しで計算しています。税金や保険料を引く前の金額です。週40時間超えや深夜の割増は計算していません。扶養の上限は人によって違うので、本人に確認して「設定」で直してください。</p>', monthInput())}
+  ${card('この月の働いた日', hist.length?table(['日付','名前','時間','働いた時間','金額','入り方',''], hist.map(r => {
+    const a = db.attendance.find(a => a.staffId===r.s.id && a.date===r.d);
+    return `<tr><td>${jd(r.d)}</td><td>${h(r.s.name)}</td><td>${a?`${h(a.start)}〜${h(a.end)}`:'—'}</td><td>${hrs(Math.round(r.hours*60))}</td><td class="r">${yen(r.pay)}</td><td>${srcName[r.src]||''}</td><td>${a&&r.src==='record'?btn('直す','att',a.id,'s sub'):''}</td></tr>`;
+  })):empty('記録はありません。'))}`;
+},
+
+stock(){
+  const L = ledger(), list = db.production.filter(p => p.date.startsWith(month)).sort((a,b) => b.date.localeCompare(a.date));
+  const upto = monthDays(month).filter(d => d <= today());
+  const days = upto.filter(d => L.bags(d) > 0).length, total = sum(upto,L.bags);
+  const people = live('staff').map(s => {
+    const mine = list.filter(p => p.staffId===s.id), ds = new Set(mine.map(p => p.date));
+    const min = sum(db.attendance.filter(a => a.staffId===s.id && ds.has(a.date)), workMin), q = sum(mine,p => num(p.qty));
+    return q ? `<tr><td>${h(s.name)}</td><td class="r">${q}袋</td><td class="r">${min?Math.round(q/(min/60))+'袋':'—'}</td></tr>` : '';
+  }).filter(Boolean);
+  const perText = m => live('products').filter(p => perOf(p.id,m.id)).map(p => `${h(p.name)} ${perOf(p.id,m.id)}袋`).join('、');
+  return `<h1>製造・在庫</h1>
+  ${card('原料・資材の在庫', table(['名前','いまの在庫（目安）','1単位で作れる数','最後に数えた日','',''], live('materials').map(m => {
+    const st = stockOf(m,L);
+    return `<tr><td><b>${h(m.name)}</b></td><td class="r">${st===null?(perText(m)?'—':'<span class="muted">—</span>'):`<b style="font-size:18px;color:${st<0?'var(--ng)':'var(--navy)'}">約${Math.floor(st).toLocaleString()}</b> ${h(m.unit)}`}</td><td class="muted">${perText(m)||'まだ決めていない（設定の商品で入れると在庫を数えます）'}</td><td>${m.stock?jd(m.stock.date):'—'}</td><td>${btn('数え直す','recount',m.id,'s sub')}</td><td>${btn('仕入れを入れる','expNew','m:'+m.id,'s')}</td></tr>`;
+  })) + '<p class="muted">在庫 ＝ 最後に数えた数 ＋ その後の仕入れ − その後に作った分。最初に一度「数え直す」で今ある数を入れてください。原料1単位で何袋作れるかは「設定」の商品で決めます。</p>', btn('＋ 原料・資材を追加','matNew','','s sub'))}
+  <div class="row">${btn('＋ 作った数を入れる','makeNew')}${monthInput()}</div>
+  <div class="stats">${stat('この月に作った数（今日まで）',Math.round(total).toLocaleString()+'袋')}${stat('作った日数',days+'日')}${stat('1日の平均',days?Math.round(total/days)+'袋':'—')}</div>
+  ${people.length?card('人ごと',table(['名前','袋数','1時間あたり'],people)):''}
+  ${card('作った数の記録', list.length?table(['日付','商品','詰めた人','袋数',''], list.map(p => `<tr><td>${jd(p.date)}</td><td>${h(nameOf('products',p.productId))}</td><td>${p.staffId?h(nameOf('staff',p.staffId)):'みんなで'}</td><td class="r">${h(p.qty)}袋</td><td>${btn('直す','make',p.id,'s sub')}</td></tr>`)):empty('記録はありません。'))}`;
+},
+
+money(){
+  const L = ledger();
+  const calc = m => {
+    const ds = monthDays(m), sales = sum(ds,L.sales), fee = sum(ds,L.fee), exp = sum(ds,L.exp), labor = sum(ds,L.labor);
+    return {sales,fee,exp,labor,profit:sales-fee-exp-labor};
+  };
+  const c = calc(month);
+  const bags = sum(monthDays(month), L.bags);
+  const months = [...Array(6)].map((_,i) => { const d = parseD(month+'-01'); d.setMonth(d.getMonth()-5+i); return ymd(d).slice(0,7); });
+  const data = months.map(m => ({m,...calc(m)}));
+  const max = Math.max(1,...data.flatMap(d => [d.sales,d.fee+d.exp+d.labor]));
+  const list = db.expenses.filter(e => e.date.startsWith(month)).sort((a,b) => b.date.localeCompare(a.date));
+  const bills = db.customers.map(cu => ({cu, os:db.orders.filter(o => o.customerId===cu.id && o.done && o.date.startsWith(month))})).filter(x => x.os.length);
+  const breakdown = allCats().map(k => [k, sum(monthDays(month), d => L.get(d,'e:'+k))]).filter(([k,v]) => v || !k.startsWith('m:') || !byId('materials',k.slice(2)).hidden);
+  return `<h1>お金・請求書</h1>${month>=today().slice(0,7)?'<p class="muted" style="margin:-8px 0 12px">今日より先は見込み（売上カレンダーの引き継ぎ分を含む）です。</p>':''}<div class="row">${monthInput()}${btn('＋ 仕入れ・支払いを入れる','expNew')}${btn('売上カレンダーを開く','go','cal','sub')}</div>
+  <div class="stats">${stat('売上（税抜）',yen(c.sales))}${stat('販売手数料',yen(c.fee))}${stat('仕入れ・経費',yen(c.exp))}${stat('パート給料',yen(c.labor))}${stat('残り（利益の目安）',`<span style="color:${c.profit<0?'var(--ng)':'var(--ok)'}">${yen(c.profit)}</span>`)}${stat('1袋つくる費用',bags?((c.exp+c.labor)/bags).toFixed(1)+'円':'—')}</div>
+  <div class="grid">${card('6か月の流れ', `<div class="bars">${data.map(d => `<div><div class="pair"><i title="売上 ${yen(d.sales)}" style="height:${d.sales/max*120}px;background:var(--navy)"></i><i title="出ていくお金 ${yen(d.fee+d.exp+d.labor)}" style="height:${(d.fee+d.exp+d.labor)/max*120}px;background:var(--gold)"></i></div>${+d.m.slice(5)}月</div>`).join('')}</div><p class="muted">紺＝売上　金＝手数料＋経費＋給料</p>`)}
+  ${card('経費のうちわけ', table(['種類','金額'], breakdown.map(([k,v]) => `<tr><td>${h(catName(k))}</td><td class="r">${yen(v)}</td></tr>`)))}</div>
+  ${card('請求書（月まとめ）', bills.length?table(['配達先','回数','金額（税抜）',''], bills.map(b => `<tr><td>${h(b.cu.name)}</td><td>${b.os.length}回</td><td class="r">${yen(sum(b.os,amountOf))}</td><td>${btn('請求書を印刷','bill',b.cu.id,'s sub')}</td></tr>`)):empty('この月に「納品した」注文がありません。'))}
+  ${card('仕入れ・支払いの記録', list.length?table(['日付','種類','支払先','金額',''], list.map(e => `<tr><td>${jd(e.date)}</td><td>${h(catName(e.cat))}${num(e.qty)&&e.cat.startsWith('m:')?` ${h(e.qty)}${h(byId('materials',e.cat.slice(2))?.unit)}`:''}</td><td>${h(e.vendor)} <span class="muted">${h(e.memo)}</span></td><td class="r">${yen(num(e.amount))}</td><td class="r">${e.photo?btn('写真','photo',e.photo,'s'):''} ${btn('直す','exp',e.id,'s sub')}</td></tr>`)):empty('記録はありません。'))}`;
+},
+
+import(){
+  return `<h1>写真で取り込み</h1>
+  ${card('紙に書いて、写真を送ってもらうだけ', `<ol class="steps">
+  <li>記入シートを印刷して渡す　${btn('記入シートを印刷','sheet','','s sub')}</li>
+  <li>書いた紙や領収書の写真を、LINEなどで送ってもらう</li>
+  <li>下のボタンで指示文をコピーし、AI（Claudeなど）に<b>写真と一緒に</b>貼る</li>
+  <li>AIの返事をまるごとコピーして下の欄に貼り、内容を確認して取り込む</li></ol>
+  <div class="row">${btn('指示文をコピー','copyPrompt')}</div>
+  <textarea id="paste" rows="7" placeholder="AIの返事をここに貼り付け"></textarea>
+  <div class="row" style="margin-top:10px">${btn('内容を確認する','check')}</div>
+  <p class="muted">指示文には、名前を正しく読むためにパートさん・商品・配達先の名前が入ります。手書きの読み取りは間違うことがあるので、取り込む前に数字を確認してください。</p>`)}
+  ${pending?card('取り込む内容の確認', pending.length?table(['入れる','種類','内容','注意'], pending.map((p,i) => `<tr><td><input type="checkbox" class="big-check" data-pi="${i}" ${p.on?'checked':''} ${p.bad?'disabled':''}></td><td>${p.kind}</td><td>${h(p.text)}</td><td>${p.note?`<span class="tag ng">${h(p.note)}</span>`:''}</td></tr>`))+`<div class="row" style="margin-top:12px">${btn('チェックしたものを取り込む','apply')}${btn('やめる','cancelImport','','sub')}</div>`:empty('取り込める内容が見つかりませんでした。')):''}`;
+},
+
+hygiene(){
+  const rec = db.hygiene[hygDate] || {checks:[],temp:'',note:'',by:''};
+  const days = Object.keys(db.hygiene).filter(d => d.startsWith(hygDate.slice(0,7))).sort().reverse();
+  return `<h1>衛生チェック</h1><div class="row"><input type="date" id="hygDate" value="${hygDate}">${btn('この月の記録を印刷','hygPrint','','sub')}</div>
+  <section class="card">${HYG.map((t,i) => `<label class="check"><input type="checkbox" class="hc" ${rec.checks[i]?'checked':''}>${t}</label>`).join('')}
+  <div class="row" style="margin-top:12px">冷蔵庫の温度 <input id="htemp" type="number" step="0.1" style="width:90px" value="${h(rec.temp)}"> ℃　確認した人 <input id="hby" value="${h(rec.by)}" style="width:130px"></div>
+  <input id="hnote" placeholder="気になったこと（あれば）" value="${h(rec.note)}" style="width:100%"><div class="row" style="margin:12px 0 0">${btn('保存','hygSave')}</div></section>
+  ${card('この月の記録', days.length?table(['日付','できた項目','温度','確認者','メモ'], days.map(d => { const r = db.hygiene[d]; return `<tr><td>${jd(d)}</td><td>${r.checks.filter(Boolean).length} / ${HYG.length}</td><td>${h(r.temp)}</td><td>${h(r.by)}</td><td>${h(r.note)}</td></tr>`; })):empty('記録はありません。'))}
+  <p class="muted">食品を扱う仕事は、衛生管理の記録を残すことが求められています（HACCPに沿った衛生管理）。項目が合っているかは、地域の保健所で確認すると安心です。</p>`;
+},
+
+settings(){
+  const s = db.settings, mats = live('materials');
+  const inp = (k,l,type='text') => `<div class="f"><label>${l}</label><input data-set="${k}" type="${type}" value="${h(s[k])}"></div>`;
+  return `<h1>設定</h1>
+  ${card('商品', table(['商品名','卸値（税抜）',...mats.map(m => `${h(m.name)}1${h(m.unit)}で`),''], live('products').map(p => `<tr><td><b>${h(p.name)}</b></td><td class="r">${yen(num(p.price))}</td>${mats.map(m => `<td class="r">${perOf(p.id,m.id)?perOf(p.id,m.id)+'袋':'<span class="muted">—</span>'}</td>`).join('')}<td>${btn('直す','product',p.id,'s sub')}</td></tr>`))
+    + '<p class="muted">「ごぼう1袋で17袋」のように、原料1単位から商品が何袋できるかを入れると、在庫と必要な原料が自動で計算されます。わからない原料は空欄のままで大丈夫です。</p>', btn('＋ 商品を追加','productNew','','s sub'))}
+  <div class="grid">
+  ${card('原料・資材', table(['名前','単位',''], mats.map(m => `<tr><td>${h(m.name)}</td><td>${h(m.unit)}</td><td>${btn('直す','mat',m.id,'s sub')}</td></tr>`)), btn('＋ 追加','matNew','','s sub'))}
+  ${card('バックアップ（大事）', `<p class="muted">データはこのパソコンのブラウザの中だけに保存されます。ネットには送りません。故障に備えて、ときどきファイルに保存してください。<br>最後の保存：${h(s.lastBackup||'まだ')}</p><div class="row">${btn('ファイルに保存','backup')}<label class="btn sub">ファイルから読み込む<input type="file" id="restore" accept=".json" hidden></label></div>${btn('全部消す','wipe','','s ng')}`)}
+  ${card('会社の情報（請求書に出ます）', inp('biz','屋号・会社名')+inp('addr','住所')+inp('tel','電話')+inp('regNo','インボイス登録番号（あれば）')+inp('tax','消費税率（％）','number'))}
+  ${card('計算の設定', inp('wall','扶養の上限の目安（年・円）','number')+inp('minWage','地域の最低賃金（円・入れると時給をチェック）','number'))}
+  </div>`;
+}
+};
+
+function render(){
+  if(map){ map.remove(); map = null; }
+  const nav = $('#nav');
+  nav.classList.toggle('open', menuOpen);
+  nav.innerHTML = `<div class="menu"><div class="brand">${LOGO}<div><b>ごぼう帳</b><small>きんぴら用ごぼう 袋詰め</small></div></div>${NAV.map(([k,l]) => `<button class="${k===view?'on':''}" data-act="go" data-arg="${k}">${l}</button>`).join('')}</div>
+  <div class="tabs">${TABS.map(([k,l,ic]) => `<button class="${k===view&&!menuOpen?'on':''}" data-act="go" data-arg="${k}"><i>${ic}</i>${l}</button>`).join('')}<button class="${menuOpen||!TABS.some(x => x[0]===view)?'on':''}" data-act="menu"><i>☰</i>メニュー</button></div>`;
+  $('#main').innerHTML = (db.sample?`<div class="warn">いまは<b>お試しデータ</b>です。 ${btn('消して本番を始める','wipe','','s')}</div>`:'') + VIEWS[view]();
+  if(view === 'route') drawMap();
+  if(view === 'cal') drawCal();
+}
+
+/* ---------- 売上カレンダー ---------- */
+function calCols(){
+  if(calMode === 'one') return {cols:[{id:oneDate,days:[oneDate]}], all:{id:'all',days:monthDays(oneDate.slice(0,7))}};
+  const y = month.slice(0,4);
+  const cols = calMode === 'day' ? monthDays(month).map(d => ({id:d,days:[d]}))
+    : [...Array(12)].map((_,i) => ({id:`${y}-${pad(i+1)}`,days:monthDays(`${y}-${pad(i+1)}`)}));
+  return {cols, all:{id:'all',days:cols.flatMap(c => c.days)}};
+}
+function calRows(L){
+  const days = calCols().all.days;
+  const used = k => days.some(d => L.get(d,k));
+  const show = (o,k) => o && (!o.hidden || used(k));
+  const one = live('products').length === 1;
+  const mats = live('materials').filter(tracked);
+  return [
+    {sec:'作った数（袋）', tools:btn('＋ 商品','productNew','','s sub')},
+    ...db.products.filter(p => show(p,'b:'+p.id)).map(p => ({key:'b:'+p.id,label:p.name,edit:['product',p.id]})),
+    {calc:'bags',label:'作った袋数の合計'},
+    ...mats.map(m => ({calc:'use:'+m.id,label:`使った${m.name}（${m.unit}）`})),
+    ...mats.map(m => ({calc:'stk:'+m.id,label:`${m.name}の在庫（${m.unit}）`})),
+    {sec:'売れた数（袋）', tools:btn('＋ 配達先','custNew','','s')+btn('＋ 直売など','rowAdd','','s sub')},
+    ...db.customers.flatMap(c => {
+      /* 売っている商品だけ出す（使った・毎週の注文にある）。まだ何もない売り先は、全部の商品を出して打てるようにする */
+      const has = p => used('q:'+c.id+':'+p.id) || c.items?.some(i => i.productId === p.id);
+      let ps = db.products.filter(has);
+      if(!ps.length && !c.hidden) ps = live('products');
+      return ps.map(p => ({key:'q:'+c.id+':'+p.id, label:one ? c.name : `${c.name}・${p.name}`, edit:['cust',c.id]}));
+    }),
+    ...db.salesRows.map(r => ({key:'y:'+r.id,label:one ? r.name : `${r.name}・${nameOf('products',r.productId)}`,edit:['salesRow',r.id]})),
+    {calc:'sold',label:'売れた袋数の合計'},
+    {calc:'sales',label:'売上（円）＝袋数×卸値'},
+    {calc:'fee',label:'販売手数料（円）'},
+    {calc:'net',label:'手取り（円）＝売上−手数料'},
+    ...live('products').map(p => ({calc:'fg:'+p.id,label:one ? '商品の残り（作った−売れた）' : `${p.name}の残り`})),
+    {sec:'仕入れ・経費（円）　※仕入れは別に入れる', tools:btn('＋ 原料・資材','matNew','','s sub')},
+    ...allCats().filter(c => !c.startsWith('m:') || show(byId('materials',c.slice(2)),'e:'+c)).map(c => ({key:'e:'+c,label:catName(c),edit:c.startsWith('m:')?['mat',c.slice(2)]:null})),
+    {calc:'exp',label:'経費の合計'},
+    {sec:'パート（働いた時間）', tools:btn('＋ パート','staffNew','','s')},
+    ...db.staff.filter(s => show(s,'h:'+s.id)).map(s => ({key:'h:'+s.id,label:s.name+'（時間）',edit:['staffEdit',s.id]})),
+    {calc:'labor',label:'パート給料（円・交通費こみ）'},
+    {sec:'まとめ（円）'},
+    {calc:'net',label:'手取り（売上−手数料）'},
+    {calc:'out',label:'出ていくお金の合計（経費＋給料）'},
+    {calc:'profit',label:'利益',big:true},
+    {calc:'cum',label:'利益の積み上げ'}
+  ];
+}
+function paintInput(el, L){
+  const [d,k] = splitId(el.dataset.k), [v,src] = L.info(d,k);
+  el.value = v === undefined ? '' : fmtVal(k,v);
+  el.className = src === 'record' ? 'rec' : src === 'inherit' ? 'inh' : '';
+}
+/* 数字を入れ直すたびに、表を作り直さず中身だけ更新する（入力位置がずれないように） */
+function fillCal(L = ledger()){
+  const {cols,all} = calCols();
+  const profit = ds => sum(ds, d => L.sales(d) - L.fee(d) - L.exp(d) - L.labor(d));
+  const t = today(), cap = d => d > t ? t : d;
+  /* 在庫と残りは「今日まで」の数（先の仕入れの袋数は予想できないため） */
+  const ends = [...new Set([...cols.map(c => cap(c.days[c.days.length-1])), cap(all.days[all.days.length-1])])];
+  /* 残り（作った−売れた）と原料の在庫は、その日の終わりの時点の数（積み上げ） */
+  const series = {};
+  const firstDay = () => {
+    const ds = [...db.production.map(p => p.date), ...db.orders.map(o => o.date), ...Object.keys(db.cells).filter(id => /\|(b|q|y):/.test(id)).map(id => id.slice(0,10))].sort();
+    return ds[0] || today();
+  };
+  const fgOf = pid => series['fg:'+pid] ??= cumulative(firstDay(), ends, d => L.get(d,'b:'+pid) - L.soldOf(d,pid));
+  const stkOf = mid => series['stk:'+mid] ??= stockSeries(byId('materials',mid), ends, L);
+  const value = (type,col) => {
+    const ds = col.days, end = ds[ds.length-1];
+    if(/^(fg|stk):/.test(type) && ds[0] > t) return null;
+    if(type.startsWith('fg:')) return fgOf(type.slice(3))[cap(end)] ?? 0;
+    if(type.startsWith('stk:')) return stkOf(type.slice(4))[cap(end)];
+    if(type.startsWith('use:')){ const m = byId('materials',type.slice(4)); return sum(ds, d => L.used(d,m)); }
+    if(type === 'sold') return sum(ds,L.sold);
+    if(type === 'fee') return sum(ds,L.fee);
+    if(type === 'net') return sum(ds, d => L.sales(d) - L.fee(d));
+    if(type === 'sales') return sum(ds,L.sales);
+    if(type === 'exp') return sum(ds,L.exp);
+    if(type === 'labor') return sum(ds,L.labor);
+    if(type === 'out') return sum(ds, d => L.exp(d) + L.labor(d));
+    if(type === 'profit') return profit(ds);
+    if(type === 'cum') return col.id === 'all' ? profit(ds) : profit(all.days.filter(d => d <= ds[ds.length-1]));
+    if(type === 'bags') return sum(ds,L.bags);
+    return sum(ds, d => L.get(d,type));
+  };
+  $$('.tl td[data-type], .one [data-type]').forEach(td => {
+    const i = +td.dataset.col, col = i < 0 ? all : cols[i], type = td.dataset.type;
+    const v = value(type,col), level = /^(fg|stk):/.test(type);
+    td.textContent = v === null || v === undefined || (!v && i >= 0 && !level) ? '' : fmtVal(type,v);
+    td.classList.toggle('neg', v < 0);
+  });
+  $$('.tl input[data-k], .one input[data-k]').forEach(el => { if(el !== document.activeElement) paintInput(el,L); });
+}
+function setCell(el){
+  const k = el.dataset.k, isHour = splitId(k)[1].startsWith('h:');
+  const text = el.value.normalize('NFKC').replace(/[,円¥\s時間]/g,'');
+  const hm = /^(\d+):(\d{1,2})$/.exec(text);
+  if(text === '') delete db.cells[k];
+  else if(isHour && hm) db.cells[k] = +hm[1] + (+hm[2])/60;
+  else if(Number.isFinite(Number(text))) db.cells[k] = Number(text);
+  else alert(isHour ? '時間を数字で入れてください（4、4.5、4:30 など）。' : '数字を入れてください。');
+  save();
+  const L = ledger();
+  paintInput(el,L);
+  fillCal(L);
+}
+function drawCal(){
+  fillCal(ledger());
+  const wrap = $('.tl-wrap'), now = $('.tl th.now');
+  if(!wrap) return;
+  const left = $('.tl th.lb').offsetWidth;
+  $$('.tl .tot').forEach(e => e.style.left = left+'px');
+  /* 今日が右寄りに来るようにして、直近の数字が見える状態で開く */
+  if(now) wrap.scrollLeft = Math.max(0, now.offsetLeft + now.offsetWidth*3 - wrap.clientWidth);
+}
+
+/* ---------- 地図 ---------- */
+function distKm(a,b){
+  const r = x => x*Math.PI/180;
+  const s = Math.sin(r(b.lat-a.lat)/2)**2 + Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(r(b.lng-a.lng)/2)**2;
+  return 12742*Math.asin(Math.sqrt(s));
+}
+function routeInfo(list){
+  let prev = db.settings.base;
+  return list.map(o => {
+    const c = byId('customers',o.customerId) || {name:'（削除済み）'};
+    const r = {o,c,km:null,min:null,leave:''};
+    if(prev && c.lat != null){
+      r.km = distKm(prev,c)*1.3;
+      r.min = Math.max(1,Math.round(r.km/30*60));
+      if(o.time){
+        const [hh,mm] = o.time.split(':').map(Number);
+        const t = (hh*60+mm - r.min - 5 + 1440) % 1440;
+        r.leave = `${pad(Math.floor(t/60))}:${pad(t%60)}`;
+      }
+    }
+    if(c.lat != null) prev = c;
+    return r;
+  });
+}
+function drawMap(){
+  if(!window.L){ $('#map').innerHTML = '<p style="padding:20px">地図の部品が読み込めません。libフォルダが index.html と同じ場所にあるか確認してください。</p>'; return; }
+  map = L.map('map');
+  L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>'}).addTo(map);
+  const pts = [], line = [], base = db.settings.base;
+  const mk = (p,label,cls,popup) => {
+    const size = cls === 'off' ? 22 : 34;
+    L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${cls}">${label}</div>`,iconSize:[size,size],iconAnchor:[size/2,size/2]})}).addTo(map).bindPopup(popup);
+    pts.push([p.lat,p.lng]);
+  };
+  if(base){ mk(base,'家','base','作業場'); line.push([base.lat,base.lng]); }
+  const used = new Set();
+  ordersOn(routeDate).forEach((o,i) => {
+    const c = byId('customers',o.customerId);
+    if(!c || c.lat == null) return;
+    used.add(c.id); line.push([c.lat,c.lng]);
+    mk(c,i+1,o.done?'done':'',`<b>${h(c.name)}</b><br>${h(o.time)} ${h(itemsText(o))}<br><a href="${h(navUrl(c))}" target="_blank" rel="noopener">ナビを開く</a>`);
+  });
+  live('customers').filter(c => c.lat != null && !used.has(c.id)).forEach(c => mk(c,'','off',`<b>${h(c.name)}</b><br>この日の配達はなし`));
+  if(line.length > 1) L.polyline(line,{color:'#1a3a5c',weight:3,dashArray:'6 6'}).addTo(map);
+  if(pts.length) map.fitBounds(pts,{padding:[40,40],maxZoom:15});
+  else map.setView([36.5,138],5);
+  map.on('click', e => {
+    if(!pick) return;
+    const pos = {lat:e.latlng.lat,lng:e.latlng.lng};
+    if(pick === 'base') db.settings.base = pos; else Object.assign(byId('customers',pick),pos);
+    pick = null; save(); render();
+  });
+}
+async function geocode(id){
+  const c = byId('customers',id);
+  if(!confirm(`「${c.addr}」を国土地理院の住所検索に送って、場所を調べます。`)) return;
+  try{
+    const res = await (await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(c.addr))).json();
+    if(!res.length) throw 0;
+    [c.lng,c.lat] = res[0].geometry.coordinates;
+    save(); render();
+  }catch(e){ alert('場所が見つかりませんでした。「タップで置く」で決めてください。'); }
+}
+
+/* ---------- 印刷 ---------- */
+function print_(html){ $('#print').innerHTML = html; setTimeout(() => window.print(),50); }
+const ptable = (head,rows) => `<table><tr>${head.map(x => `<th>${x}</th>`).join('')}</tr>${rows.join('')}</table>`;
+const ym = m => `${+m.slice(0,4)}年${+m.slice(5)}月`;
+function printSlip(id){
+  const s = byId('staff',id), m = staffTotal(id,month);
+  print_(`<h2>給料明細　${ym(month)}分</h2><p>${h(s.name)} 様</p>
+  ${ptable(['日付','開始','終了','働いた時間','時給','金額'], m.rows.map(r => { const a = db.attendance.find(a => a.staffId===id && a.date===r.d); return `<tr><td>${jd(r.d)}</td><td>${a?h(a.start):''}</td><td>${a?h(a.end):''}</td><td>${hrs(Math.round(r.hours*60))}</td><td class="r">${yen(r.wage)}</td><td class="r">${yen(r.pay)}</td></tr>`; }))}
+  ${ptable(['出勤日数','合計時間','給料','交通費','支給額'],[`<tr><td>${m.days}日</td><td>${hrs(m.min)}</td><td>${yen(m.base)}</td><td>${yen(m.trans)}</td><td><b>${yen(m.total)}</b></td></tr>`])}<p>${h(db.settings.biz)}</p>`);
+}
+function printBill(cid){
+  const c = byId('customers',cid), s = db.settings;
+  const os = db.orders.filter(o => o.customerId===cid && o.done && o.date.startsWith(month)).sort((a,b) => a.date.localeCompare(b.date));
+  const total = sum(os,amountOf), tax = Math.floor(total*num(s.tax)/100);
+  print_(`<h2>請求書　${ym(month)}分</h2><p style="font-size:17px">${h(c.name)} 御中</p>
+  <p style="text-align:right">発行日 ${today()}<br>${h(s.biz)}<br>${h(s.addr)}<br>${h(s.tel)}${s.regNo?`<br>登録番号 ${h(s.regNo)}`:''}</p>
+  <p style="font-size:20px">ご請求金額　<b>${yen(total+tax)}</b>（税込）</p>
+  ${ptable(['納品日','品名（※軽減税率対象）','数量','単価','金額'],os.flatMap(o => o.items.map(i => `<tr><td>${jd(o.date)}</td><td>${h(nameOf('products',i.productId))} ※</td><td class="r">${h(i.qty)}</td><td class="r">${yen(num(i.price))}</td><td class="r">${yen(num(i.qty)*num(i.price))}</td></tr>`)))}
+  <p style="text-align:right">小計（${h(s.tax)}%対象） ${yen(total)}<br>消費税（${h(s.tax)}%） ${yen(tax)}<br><b>合計 ${yen(total+tax)}</b></p>`);
+}
+function printSheet(){
+  const rows = (n,cols,first=[]) => [...Array(n)].map((_,i) => `<tr><td>${h(first[i]||'')}</td>${'<td></td>'.repeat(cols-1)}</tr>`);
+  const names = live('staff').map(s => s.name), prods = live('products').map(p => p.name);
+  print_(`<h2>ごぼう帳　記入シート　　　　年　　月　　日（　）</h2>
+  <h3>出勤</h3>${ptable(['名前','開始','終了','休憩（分）'],rows(Math.max(5,names.length+1),4,names))}
+  <h3>作った数</h3>${ptable(['商品','袋数','詰めた人'],rows(Math.max(3,prods.length+1),3,prods))}
+  <h3>仕入れ・支払い</h3>${ptable(['支払先','何を','数（袋・箱など）','金額（円）'],rows(3,4))}
+  <h3>新しい注文・変更</h3>${ptable(['お店','届ける日','時間','商品','袋数'],rows(4,5))}
+  <h3>メモ</h3>${ptable([''],rows(2,1))}`);
+}
+function printHygiene(){
+  const m = hygDate.slice(0,7);
+  print_(`<h2>衛生管理の記録　${ym(m)}</h2><p>${HYG.map((t,i) => `${i+1}. ${t}`).join('<br>')}</p>
+  ${ptable(['日付',...HYG.map((_,i) => i+1),'温度','確認者','メモ'],Object.keys(db.hygiene).filter(d => d.startsWith(m)).sort().map(d => { const r = db.hygiene[d]; return `<tr><td>${jd(d)}</td>${HYG.map((_,i) => `<td>${r.checks[i]?'○':'×'}</td>`).join('')}<td>${h(r.temp)}</td><td>${h(r.by)}</td><td>${h(r.note)}</td></tr>`; }))}`);
+}
+
+/* ---------- 写真で取り込み ---------- */
+function promptText(){
+  const names = l => live(l).map(x => x.name).join('、') || 'なし';
+  return `添付した写真（手書きの記録や領収書）を読み取って、下の形のJSONだけを返してください。
+・今日は ${today()} です。年が書いていなければ今年にしてください。日付は YYYY-MM-DD、時刻は HH:MM。
+・読めない文字は推測せず、その行の「メモ」に「読めない」と書き、数値は 0 にしてください。
+・書かれていない種類は空の [] にしてください。
+・名前は次の登録名に合わせてください。
+  パート：${names('staff')}
+  商品：${names('products')}
+  配達先：${names('customers')}
+・経費の分類は次のどれか：${allCats().map(catName).join('、')}
+・「原料の数」は原料の仕入れのときだけ、${live('materials').map(m => m.name+'は'+m.unit).join('、')}の数で書いてください。
+
+{"出勤":[{"日付":"","名前":"","開始":"","終了":"","休憩分":0,"メモ":""}],
+"製造":[{"日付":"","商品":"","袋数":0,"詰めた人":"","メモ":""}],
+"経費":[{"日付":"","分類":"","支払先":"","金額":0,"原料の数":0,"メモ":""}],
+"注文":[{"日付":"","時間":"","配達先":"","商品":"","袋数":0,"メモ":""}]}`;
+}
+function parseImport(text){
+  const a = text.indexOf('{'), b = text.lastIndexOf('}');
+  const j = JSON.parse(text.slice(a,b+1));
+  const out = [];
+  const norm = s => String(s||'').replace(/\s|さん$/g,'');
+  const find = (l,name) => live(l).find(x => norm(x.name) === norm(name));
+  const okDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const time = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t||''); return m ? pad(+m[1])+':'+m[2] : ''; };
+  const rows = k => Array.isArray(j[k]) ? j[k].filter(r => r && typeof r === 'object') : [];
+  const add = (kind,text,problem,warn,run) => out.push({kind,text,note:[problem,warn].filter(Boolean).join('・'),on:!problem&&!warn,bad:!!problem,run});
+  for(const r of rows('出勤')){
+    const s = find('staff',r['名前']), d = String(r['日付']), st = time(r['開始']), en = time(r['終了']);
+    const dup = s && db.attendance.find(x => x.staffId===s.id && x.date===d);
+    add('出勤',`${d} ${r['名前']} ${st}〜${en} 休憩${num(r['休憩分'])}分 ${r['メモ']||''}`,!okDate(d)?'日付がおかしい':!s?'登録にない名前':(!st||!en)?'時間がない':'',dup?'同じ日の記録あり（チェックすると上書き）':'',() => {
+      const rec = {date:d,staffId:s.id,start:st,end:en,breakMin:num(r['休憩分'])};
+      const cur = db.attendance.find(x => x.staffId===s.id && x.date===d);
+      if(cur) Object.assign(cur,rec); else db.attendance.push({id:uid(),...rec,wage:num(s.wage)});
+    });
+  }
+  for(const r of rows('製造')){
+    const p = find('products',r['商品']), s = find('staff',r['詰めた人']), d = String(r['日付']), q = num(r['袋数']);
+    const dup = p && db.production.some(x => x.date===d && x.productId===p.id && num(x.qty)===q);
+    add('作った数',`${d} ${r['商品']} ${q}袋 ${r['詰めた人']||''} ${r['メモ']||''}`,!okDate(d)?'日付がおかしい':!p?'登録にない商品':q<=0?'数がない':'',dup?'同じ記録あり':'',() => db.production.push({id:uid(),date:d,productId:p.id,qty:q,staffId:s?.id||''}));
+  }
+  for(const r of rows('経費')){
+    const d = String(r['日付']), amt = num(r['金額']);
+    const cat = allCats().find(c => catName(c) === r['分類']) || 'その他';
+    const qty = cat.startsWith('m:') ? num(r['原料の数']) || '' : '';
+    const dup = db.expenses.some(x => x.date===d && num(x.amount)===amt);
+    add('支払い',`${d} ${catName(cat)} ${r['支払先']||''} ${yen(amt)} ${qty?qty+(byId('materials',cat.slice(2))?.unit||''):''} ${r['メモ']||''}`,!okDate(d)?'日付がおかしい':amt<=0?'金額がない':'',dup?'同じ日・同じ金額の記録あり':'',() => db.expenses.push({id:uid(),date:d,cat,vendor:String(r['支払先']||''),amount:amt,qty,memo:String(r['メモ']||'')}));
+  }
+  for(const r of rows('注文')){
+    const c = find('customers',r['配達先']), p = find('products',r['商品']), d = String(r['日付']), q = num(r['袋数']);
+    const dup = c && db.orders.some(x => x.customerId===c.id && x.date===d);
+    add('注文',`${d} ${time(r['時間'])} ${r['配達先']} ${r['商品']} ${q}袋 ${r['メモ']||''}`,!okDate(d)?'日付がおかしい':!c?'登録にない配達先':!p?'登録にない商品':q<=0?'数がない':'',dup?'この日はもう注文あり（チェックすると追加）':'',() => db.orders.push({id:uid(),date:d,time:time(r['時間'])||c.time||'',customerId:c.id,done:false,memo:String(r['メモ']||''),items:[{productId:p.id,qty:q,price:num(p.price)}]}));
+  }
+  return out;
+}
+
+/* ---------- バックアップ ---------- */
+async function backup(){
+  const photos = {};
+  for(const e of db.expenses) if(e.photo){ const p = await photoGet(e.photo).catch(() => null); if(p) photos[e.photo] = p; }
+  db.settings.lastBackup = today(); save();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({app:'gobocho',db,photos})],{type:'application/json'}));
+  a.download = `ごぼう帳バックアップ_${today()}.json`;
+  a.click(); URL.revokeObjectURL(a.href); render();
+}
+async function restore(file){
+  try{
+    const j = JSON.parse(await file.text());
+    if(j.app !== 'gobocho' || !Array.isArray(j.db?.orders)) throw 0;
+    if(!confirm('今のデータを、このファイルの内容に置きかえます。よろしいですか？')) return;
+    for(const [id,data] of Object.entries(j.photos||{})) await photoPut(id,data);
+    db = migrate(j.db); save(); makeRegular(); render();
+    alert('読み込みました。');
+  }catch(e){ alert('このファイルは読み込めませんでした。'); }
+}
+
+/* ---------- お試しデータ ---------- */
+function sample(){
+  db = blank(); db.sample = true;
+  const t = today();
+  db.settings.base = {lat:38.2600,lng:140.8700};
+  db.settings.biz = '（見本）ごぼう工房';
+  db.products = [{id:'p1',name:'きんぴら用ごぼう',price:130,per:{gobo:17,bag:1}},{id:'p2',name:'きんぴら用ごぼう 大',price:280,per:{gobo:7,bag:1}}];
+  db.materials[0].stock = {date:addDays(t,-21),qty:30};
+  db.materials[2].stock = {date:addDays(t,-21),qty:3000};
+  db.staff = [['s1','見本 花子',1100,'08:00','12:00',0],['s2','見本 良子',1100,'09:00','16:00',60],['s3','見本 和美',1150,'08:00','15:00',45]].map(([id,name,wage,start,end,breakMin]) => ({id,name,wage,start,end,breakMin,transport:200}));
+  db.customers = [
+    {id:'c1',name:'見本スーパー本店',lat:38.2750,lng:140.8800,time:'09:00',days:[1,2,3,4,5,6],items:[{productId:'p1',qty:200}],addr:'',tel:'',memo:'裏の搬入口から'},
+    {id:'c2',name:'見本直売所',fee:15,lat:38.2900,lng:140.9150,time:'09:45',days:[1,3,5],items:[{productId:'p1',qty:90},{productId:'p2',qty:30}],addr:'',tel:'',memo:''},
+    {id:'c3',name:'見本食堂',lat:38.2450,lng:140.9000,time:'10:30',days:[0,2,5],items:[{productId:'p2',qty:40}],addr:'',tel:'',memo:''}];
+  for(let i=20;i>=1;i--){
+    const d = addDays(t,-i), w = parseD(d).getDay();
+    for(const c of db.customers) if(c.days.includes(w)) db.orders.push({id:uid(),date:d,time:c.time,customerId:c.id,done:true,memo:'',items:c.items.map(x => ({...x,price:num(byId('products',x.productId).price)}))});
+    if(w){
+      db.staff.slice(0,w%2?3:2).forEach(s => db.attendance.push({id:uid(),date:d,staffId:s.id,start:s.start,end:s.end,breakMin:s.breakMin,wage:s.wage}));
+      db.production.push({id:uid(),date:d,productId:'p1',qty:290+(i%4)*10,staffId:''},{id:uid(),date:d,productId:'p2',qty:50,staffId:'s2'});
+    }
+    if(i%7===3){
+      db.expenses.push({id:uid(),date:d,cat:'m:gobo',vendor:'見本農園',amount:75000,qty:150,memo:''});
+      db.expenses.push({id:uid(),date:d,cat:'m:ninjin',vendor:'見本農園',amount:18000,qty:6,memo:''});
+      db.expenses.push({id:uid(),date:d,cat:'m:bag',vendor:'見本資材店',amount:15000,qty:5000,memo:''});
+    }
+  }
+  db.salesRows = [{id:'r1',name:'直売（現金）',productId:'p1'}];
+  for(let i=20;i>=1;i--) if(parseD(addDays(t,-i)).getDay() === 6 && i > 10) db.cells[addDays(t,-i)+'|y:r1'] = 30 + i;   // 土曜の直売：打った値が毎週土曜に引き継がれる見本
+  save(); makeRegular(); go('home');
+}
+
+/* ---------- 操作 ---------- */
+const ACT = {
+  go, orderNew:d => editOrder(null,d), order:id => editOrder(id), custNew:() => editCustomer(), cust:editCustomer,
+  staffNew:() => editStaff(), staffEdit:editStaff, att:editAttendance, makeNew:() => editMake(), make:editMake,
+  expNew:c => editExpense(null,c), exp:editExpense, productNew:() => editProduct(), product:editProduct,
+  matNew:() => editMaterial(), mat:editMaterial, recount,
+  done:id => { const o = byId('orders',id); o.done = !o.done; save(); render(); },
+  routeDate:d => { routeDate = d; go('route'); },
+  routeMove:n => { routeDate = addDays(routeDate,Number(n)); render(); },
+  pick:id => { pick = id; render(); scrollTo(0,0); }, pickCancel:() => { pick = null; render(); }, geo:geocode,
+  attSave:date => {
+    const rows = $$('[data-att]').map(tr => ({id:tr.dataset.att,on:tr.querySelector('.on').checked,start:tr.querySelector('.st').value,end:tr.querySelector('.en').value,breakMin:num(tr.querySelector('.br').value)}));
+    if(rows.some(r => r.on && (!r.start || !r.end))){ alert('チェックした人の開始と終了の時間を入れてください。'); return; }
+    for(const r of rows){
+      const cur = db.attendance.find(a => a.staffId===r.id && a.date===date);
+      if(!r.on){ if(cur) remove('attendance',cur.id); continue; }
+      const rec = {date,staffId:r.id,start:r.start,end:r.end,breakMin:r.breakMin};
+      if(cur) Object.assign(cur,rec); else db.attendance.push({id:uid(),...rec,wage:num(byId('staff',r.id).wage)});
+    }
+    save(); render(); alert('保存しました。');
+  },
+  menu:() => { menuOpen = !menuOpen; render(); },
+  bizSheet:() => printBizSheet(),
+  calMode:m => { if(m === 'one') oneDate = month === today().slice(0,7) ? today() : month+'-01'; calMode = m; render(); },
+  rowMode:k => { db.rowModes[k] = modeOf(k) === 'week' ? 'none' : 'week'; save(); render(); },
+  calMonth:m => { month = m; calMode = 'day'; render(); },
+  calToday:() => { oneDate = today(); month = today().slice(0,7); render(); },
+  calMove:n => { if(calMode === 'one'){ oneDate = addDays(oneDate,Number(n)); month = oneDate.slice(0,7); render(); return; } const d = parseD(month+'-01'); if(calMode === 'day') d.setMonth(d.getMonth()+Number(n)); else d.setFullYear(d.getFullYear()+Number(n)); month = ymd(d).slice(0,7); render(); },
+  rowAdd:() => editSalesRow(), salesRow:editSalesRow,
+  rowDel:id => {
+    if(!confirm('この項目と、入れた数を削除しますか？')) return;
+    db.salesRows = db.salesRows.filter(r => r.id !== id);
+    for(const k in db.cells) if(k.endsWith('|y:'+id)) delete db.cells[k];
+    save(); render();
+  },
+  slip:printSlip, bill:printBill, sheet:printSheet, hygPrint:printHygiene,
+  hygSave:() => { db.hygiene[hygDate] = {checks:$$('.hc').map(x => x.checked),temp:$('#htemp').value,by:$('#hby').value.trim(),note:$('#hnote').value.trim()}; save(); render(); alert('保存しました。'); },
+  photo:async id => {
+    const data = await photoGet(id).catch(() => null);
+    if(!data){ alert('写真が見つかりません。'); return; }
+    $('#dlg').innerHTML = `<form method="dialog"><img class="photo" src="${h(data)}" alt="領収書"><div class="row" style="margin:10px 0 0"><span class="sp"></span><button class="btn">閉じる</button></div></form>`;
+    $('#dlg').showModal();
+  },
+  copyPrompt:async () => {
+    try{ await navigator.clipboard.writeText(promptText()); alert('コピーしました。AIに写真と一緒に貼ってください。'); }
+    catch(e){ prompt('この文をコピーしてください',promptText()); }
+  },
+  check:() => { try{ pending = parseImport($('#paste').value); render(); }catch(e){ alert('読み取れませんでした。AIの返事を { から } まで全部貼ってください。'); } },
+  apply:() => {
+    let n = 0;
+    $$('[data-pi]').forEach(el => { const p = pending[+el.dataset.pi]; if(el.checked && !p.bad){ p.run(); n++; } });
+    pending = null; save(); render(); alert(`${n}件を取り込みました。`);
+  },
+  cancelImport:() => { pending = null; render(); },
+  backup, sample,
+  wipe:() => { if(confirm('データを全部消して、まっさらにします。よろしいですか？')){ db = blank(); save(); go('home'); } }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if(b) ACT[b.dataset.act](b.dataset.arg);
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.id === 'routeDate' && t.value){ routeDate = t.value; render(); }
+  else if(t.id === 'oneDate' && t.value){ oneDate = t.value; month = oneDate.slice(0,7); render(); }
+  else if(t.dataset.bind) setBind(t);
+  else if(t.id === 'attDate' && t.value){ attDate = t.value; render(); }
+  else if(t.id === 'hygDate' && t.value){ hygDate = t.value; render(); }
+  else if(t.classList.contains('month') && t.value){ month = t.value; render(); }
+  else if(t.id === 'restore' && t.files[0]) restore(t.files[0]);
+  else if(t.dataset.k) setCell(t);
+  else if(t.dataset.memo){ const k = t.dataset.memo+'|memo'; if(t.value.trim()) db.cells[k] = t.value.trim(); else delete db.cells[k]; save(); }
+  else if(t.dataset.set){ db.settings[t.dataset.set] = t.value; save(); }
+});
+/* 売上カレンダーではEnterで下のマスへ */
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if(e.key !== 'Enter' || e.isComposing || t.tagName !== 'INPUT') return;
+  if(t.closest('.one') && t.dataset.k){
+    const all = $$('.one input[data-k]'), next = all[all.indexOf(t)+1];
+    if(next){ e.preventDefault(); next.focus(); next.select(); } else t.blur();
+    return;
+  }
+  if(!t.closest('.tl')) return;
+  const col = t.closest('td').cellIndex;
+  for(let tr = t.closest('tr').nextElementSibling; tr; tr = tr.nextElementSibling){
+    const next = tr.cells[col]?.querySelector('input');
+    if(next){ next.focus(); next.select(); return; }
+  }
+  t.blur();
+});
+
+makeRegular();
+render();
+</script>
+</body>
+</html>
